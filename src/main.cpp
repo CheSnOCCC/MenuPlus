@@ -116,6 +116,41 @@ class $modify(MenuPlusPause, PauseLayer) {
 
         auto winSize = CCDirector::sharedDirector()->getWinSize();
         float panelX = 56.f;
+        float infoX = winSize.width / 2.f + 35.f;
+
+        for (auto child : CCArrayExt<CCNode*>(this->getChildren())) {
+            if (child->getZOrder() < 10) {
+                child->setZOrder(10);
+            }
+
+            if (auto menu = typeinfo_cast<CCMenu*>(child)) {
+                if (menu->getChildrenCount() >= 3 && menu->getPositionY() > 80.f && menu->getPositionY() < winSize.height - 60.f) {
+                    menu->setLayout(nullptr);
+                    menu->setAnchorPoint({ 0.f, 0.f });
+                    menu->setPosition({ 0.f, 0.f });
+                    menu->setContentSize(winSize);
+                    menu->setZOrder(15);
+
+                    int count = menu->getChildrenCount();
+                    float startY = winSize.height / 2.f + ((count - 1) * 52.f) / 2.f;
+                    for (int i = 0; i < count; i++) {
+                        if (auto btn = typeinfo_cast<CCNode*>(menu->getChildren()->objectAtIndex(i))) {
+                            btn->setPosition({ panelX, startY - i * 52.f });
+                            btn->setScale(0.62f);
+                        }
+                    }
+                }
+            }
+            else if (typeinfo_cast<Slider*>(child)) {
+                child->setPositionX(child->getPositionX() + 35.f);
+                child->setScale(child->getScale() * 0.85f);
+            }
+            else if (typeinfo_cast<CCLabelBMFont*>(child) || typeinfo_cast<CCSprite*>(child)) {
+                if (child->getPositionX() > 90.f && child->getPositionX() < winSize.width - 70.f) {
+                    child->setPositionX(child->getPositionX() + 35.f);
+                }
+            }
+        }
 
         auto sidePanel = CCScale9Sprite::create("square02b_001.png");
         sidePanel->setColor({ 15, 15, 22 });
@@ -123,55 +158,14 @@ class $modify(MenuPlusPause, PauseLayer) {
         sidePanel->setContentSize({ 88.f, winSize.height - 24.f });
         sidePanel->setPosition({ panelX, winSize.height / 2.f });
         sidePanel->setID("menuplus-pause-panel"_spr);
-        this->addChild(sidePanel, 1);
-
-        if (auto centerMenu = this->getChildByID("center-button-menu")) {
-            auto layout = ColumnLayout::create()
-                ->setGap(10.f)
-                ->setAxisReverse(true)
-                ->setAxisAlignment(AxisAlignment::Center);
-
-            centerMenu->setLayout(layout);
-            centerMenu->setContentSize({ 80.f, winSize.height - 36.f });
-            centerMenu->setPosition({ panelX, winSize.height / 2.f });
-            centerMenu->setScale(0.68f);
-            centerMenu->updateLayout();
-            centerMenu->setZOrder(5);
-        }
-
-        if (auto leftMenu = this->getChildByID("left-button-menu")) {
-            leftMenu->setPositionX(125.f);
-            leftMenu->setScale(0.8f);
-        }
-
-        float infoX = winSize.width / 2.f + 35.f;
+        this->addChild(sidePanel, 2);
 
         auto infoCard = CCScale9Sprite::create("square02b_001.png");
         infoCard->setColor({ 15, 15, 22 });
         infoCard->setOpacity(215);
-        infoCard->setContentSize({ 330.f, 210.f });
-        infoCard->setPosition({ infoX, winSize.height / 2.f + 5.f });
+        infoCard->setContentSize({ 330.f, 220.f });
+        infoCard->setPosition({ infoX, winSize.height / 2.f });
         infoCard->setID("menuplus-info-card"_spr);
-        this->addChild(infoCard, 1);
-
-        if (auto levelName = this->getChildByID("level-name")) {
-            levelName->setPosition({ infoX, winSize.height / 2.f + 82.f });
-            levelName->setScale(0.75f);
-            levelName->setZOrder(5);
-        }
-
-        const char* shiftIDs[] = {
-            "normal-progress-bar", "normal-progress-label", "normal-mode-label",
-            "practice-progress-bar", "practice-progress-label", "practice-mode-label",
-            "music-slider", "music-label",
-            "sfx-slider", "sfx-label"
-        };
-        for (auto id : shiftIDs) {
-            if (auto node = this->getChildByID(id)) {
-                node->setPositionX(node->getPositionX() + 35.f);
-                node->setScale(node->getScale() * 0.85f);
-                node->setZOrder(5);
-            }
-        }
+        this->addChild(infoCard, 2);
     }
 };
