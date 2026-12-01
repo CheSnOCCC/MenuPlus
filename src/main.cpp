@@ -4,9 +4,6 @@
 
 using namespace geode::prelude;
 
-// ==========================================
-// 1. ГЛАВНОЕ МЕНЮ (Единый столб слева)
-// ==========================================
 class $modify(MenuPlusMain, MenuLayer) {
     bool init() {
         if (!MenuLayer::init()) {
@@ -15,18 +12,16 @@ class $modify(MenuPlusMain, MenuLayer) {
 
         auto winSize = CCDirector::sharedDirector()->getWinSize();
         float panelX = 56.f;
-        float panelCenterY = winSize.height / 2.f - 8.f;
+        float panelCenterY = winSize.height / 2.f - 12.f;
 
-        // 1. Темная полупрозрачная панель слева под весь столб (4 кнопки)
         auto leftPanel = CCScale9Sprite::create("square02b_001.png");
         leftPanel->setColor({ 15, 15, 22 });
         leftPanel->setOpacity(205);
-        leftPanel->setContentSize({ 88.f, 255.f });
+        leftPanel->setContentSize({ 88.f, 265.f });
         leftPanel->setPosition({ panelX, panelCenterY });
         leftPanel->setID("menuplus-main-panel"_spr);
         this->addChild(leftPanel, 1);
 
-        // 2. Выстраиваем Play, Иконки и Редактор столбом сверху вниз
         if (auto mainMenu = this->getChildByID("main-menu")) {
             mainMenu->setLayout(nullptr);
             mainMenu->setAnchorPoint({ 0.f, 0.f });
@@ -34,55 +29,80 @@ class $modify(MenuPlusMain, MenuLayer) {
             mainMenu->setContentSize(winSize);
             mainMenu->setZOrder(5);
 
-            // Play (1-я сверху)
             if (auto playBtn = mainMenu->getChildByID("play-button")) {
-                playBtn->setPosition({ panelX, panelCenterY + 86.f });
+                playBtn->setPosition({ panelX, panelCenterY + 90.f });
                 playBtn->setScale(0.62f);
             }
-            // Иконки (2-я сверху)
             if (auto iconBtn = mainMenu->getChildByID("icon-kit-button")) {
-                iconBtn->setPosition({ panelX, panelCenterY + 24.f });
+                iconBtn->setPosition({ panelX, panelCenterY + 28.f });
                 iconBtn->setScale(0.68f);
             }
-            // Редактор (3-я сверху)
             if (auto editorBtn = mainMenu->getChildByID("editor-button")) {
-                editorBtn->setPosition({ panelX, panelCenterY - 36.f });
+                editorBtn->setPosition({ panelX, panelCenterY - 32.f });
                 editorBtn->setScale(0.68f);
             }
         }
 
-        // 3. Профиль с никнеймом ставим 4-м в самый низ этого же столба слева
         if (auto profileMenu = this->getChildByID("profile-menu")) {
-            profileMenu->setPosition({ panelX, panelCenterY - 94.f });
-            profileMenu->setScale(0.68f);
+            profileMenu->setLayout(nullptr);
+            profileMenu->setAnchorPoint({ 0.f, 0.f });
+            profileMenu->setPosition({ 0.f, 0.f });
+            profileMenu->setContentSize(winSize);
             profileMenu->setZOrder(5);
+
+            if (profileMenu->getChildrenCount() > 0) {
+                if (auto btn = typeinfo_cast<CCNode*>(profileMenu->getChildren()->objectAtIndex(0))) {
+                    btn->setPosition({ panelX, panelCenterY - 102.f });
+                    btn->setScale(0.75f);
+                }
+            }
         }
         if (auto userName = this->getChildByID("player-username")) {
-            userName->setPosition({ panelX, panelCenterY - 68.f });
+            userName->setAnchorPoint({ 0.5f, 0.5f });
+            userName->setPosition({ panelX, panelCenterY - 72.f });
             userName->setScale(0.52f);
             userName->setZOrder(6);
         }
 
-        // 4. Кнопка выхода [X] в левом верхнем углу над панелью
         if (auto closeMenu = this->getChildByID("close-menu")) {
-            closeMenu->setPosition({ 24.f, winSize.height - 20.f });
-            closeMenu->setScale(0.8f);
+            closeMenu->setLayout(nullptr);
+            closeMenu->setAnchorPoint({ 0.f, 0.f });
+            closeMenu->setPosition({ 0.f, 0.f });
+            closeMenu->setContentSize(winSize);
+            closeMenu->setZOrder(10);
+
+            if (closeMenu->getChildrenCount() > 0) {
+                if (auto closeBtn = typeinfo_cast<CCNode*>(closeMenu->getChildren()->objectAtIndex(0))) {
+                    closeBtn->setPosition({ panelX, winSize.height - 20.f });
+                    closeBtn->setScale(0.75f);
+                }
+            }
         }
 
-        // 5. Заголовок GD центрируем по свободной правой области
         if (auto title = this->getChildByID("main-title")) {
-            title->setPosition({ winSize.width / 2.f + 38.f, winSize.height - 40.f });
+            title->setPosition({ winSize.width / 2.f + 18.f, winSize.height - 40.f });
             title->setScale(0.82f);
         }
 
-        // 6. Нижнюю панель центрируем правее столба
+        float bottomX = winSize.width / 2.f + 12.f;
+        float bottomY = 30.f;
+
         if (auto bottomMenu = this->getChildByID("bottom-menu")) {
-            bottomMenu->setPosition({ winSize.width / 2.f + 38.f, 32.f });
+            bottomMenu->setPosition({ bottomX, bottomY });
             bottomMenu->setScale(0.78f);
+            bottomMenu->setZOrder(5);
             bottomMenu->updateLayout();
+
+            float panelWidth = bottomMenu->getContentSize().width * 0.78f + 22.f;
+            auto bottomPanel = CCScale9Sprite::create("square02b_001.png");
+            bottomPanel->setColor({ 15, 15, 22 });
+            bottomPanel->setOpacity(205);
+            bottomPanel->setContentSize({ panelWidth, 52.f });
+            bottomPanel->setPosition({ bottomX, bottomY });
+            bottomPanel->setID("menuplus-bottom-panel"_spr);
+            this->addChild(bottomPanel, 1);
         }
 
-        // Прячем лишний визуальный шум
         if (auto socialMenu = this->getChildByID("social-media-menu")) socialMenu->setVisible(false);
         if (auto moreGames = this->getChildByID("more-games-menu")) moreGames->setVisible(false);
 
@@ -90,9 +110,6 @@ class $modify(MenuPlusMain, MenuLayer) {
     }
 };
 
-// ==========================================
-// 2. МЕНЮ ПАУЗЫ (Столб слева)
-// ==========================================
 class $modify(MenuPlusPause, PauseLayer) {
     void customSetup() {
         PauseLayer::customSetup();
@@ -100,7 +117,6 @@ class $modify(MenuPlusPause, PauseLayer) {
         auto winSize = CCDirector::sharedDirector()->getWinSize();
         float panelX = 67.f;
 
-        // Темная полупрозрачная подложка слева
         auto sidePanel = CCScale9Sprite::create("square02b_001.png");
         sidePanel->setColor({ 15, 15, 22 });
         sidePanel->setOpacity(210);
@@ -109,7 +125,6 @@ class $modify(MenuPlusPause, PauseLayer) {
         sidePanel->setID("menuplus-side-panel"_spr);
         this->addChild(sidePanel, 1);
 
-        // Главные кнопки паузы столбиком слева
         if (auto centerMenu = this->getChildByID("center-button-menu")) {
             auto layout = ColumnLayout::create()
                 ->setGap(12.f)
@@ -123,7 +138,6 @@ class $modify(MenuPlusPause, PauseLayer) {
             centerMenu->updateLayout();
             centerMenu->setZOrder(5);
 
-            // Плавный выезд слева
             sidePanel->setPositionX(-60.f);
             sidePanel->runAction(CCEaseExponentialOut::create(
                 CCMoveTo::create(0.3f, { panelX, winSize.height / 2.f })
@@ -135,14 +149,12 @@ class $modify(MenuPlusPause, PauseLayer) {
             ));
         }
 
-        // Название уровня в правый верхний угол
         if (auto levelName = this->getChildByID("level-name")) {
             levelName->setAnchorPoint({ 1.f, 0.5f });
             levelName->setPosition({ winSize.width - 25.f, winSize.height - 30.f });
             levelName->setScale(0.75f);
         }
 
-        // Прогресс-бары правее и выше
         const char* barIDs[] = {
             "normal-progress-bar", "normal-progress-label", "normal-mode-label",
             "practice-progress-bar", "practice-progress-label", "practice-mode-label"
@@ -155,7 +167,6 @@ class $modify(MenuPlusPause, PauseLayer) {
             }
         }
 
-        // Ползунки громкости правее внизу
         const char* audioIDs[] = {
             "music-slider", "music-label",
             "sfx-slider", "sfx-label"
