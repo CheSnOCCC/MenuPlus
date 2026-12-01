@@ -114,60 +114,34 @@ class $modify(MenuPlusPause, PauseLayer) {
     void customSetup() {
         PauseLayer::customSetup();
 
-        auto winSize = CCDirector::sharedDirector()->getWinSize();
+        queueInMainThread([this] {
+            if (!this->getParent()) return;
 
-        std::vector<Slider*> sliders;
-        std::vector<CCSprite*> audioIcons;
+            auto winSize = CCDirector::sharedDirector()->getWinSize();
 
-        for (auto child : CCArrayExt<CCNode*>(this->getChildren())) {
-            if (auto menu = typeinfo_cast<CCMenu*>(child)) {
-                int count = menu->getChildrenCount();
-                if (count > 0) {
-                    if (auto firstBtn = typeinfo_cast<CCNode*>(menu->getChildren()->objectAtIndex(0))) {
-                        auto worldPos = menu->convertToWorldSpace(firstBtn->getPosition());
-                        if (worldPos.x > winSize.width - 75.f && worldPos.y > winSize.height / 2.f) {
-                            menu->setLayout(nullptr);
-                            menu->setAnchorPoint({ 0.f, 0.f });
-                            menu->setPosition({ 0.f, 0.f });
-                            menu->setContentSize(winSize);
-
-                            for (int i = 0; i < count; i++) {
-                                if (auto btn = typeinfo_cast<CCNode*>(menu->getChildren()->objectAtIndex(i))) {
-                                    btn->setPosition({ 64.f, winSize.height - 28.f - i * 38.f });
-                                    btn->setScale(0.85f);
-                                }
-                            }
-                        }
-                    }
-                }
+            if (auto rightMenu = this->getChildByID("right-button-menu")) {
+                rightMenu->setPosition({ 74.f, rightMenu->getPositionY() });
             }
-            else if (auto slider = typeinfo_cast<Slider*>(child)) {
-                sliders.push_back(slider);
-            }
-            else if (auto spr = typeinfo_cast<CCSprite*>(child)) {
-                if (spr->getPositionY() < 95.f && spr->getPositionY() > 40.f && spr->getPositionX() < winSize.width - 100.f) {
-                    audioIcons.push_back(spr);
-                }
-            }
-        }
 
-        std::sort(sliders.begin(), sliders.end(), [](Slider* a, Slider* b) {
-            return a->getPositionX() < b->getPositionX();
+            float audioX = winSize.width - 95.f;
+
+            if (auto musicSlider = this->getChildByID("music-slider")) {
+                musicSlider->setScale(0.68f);
+                musicSlider->setPosition({ audioX + 12.f, 64.f });
+            }
+            if (auto musicLabel = this->getChildByID("music-label")) {
+                musicLabel->setScale(0.75f);
+                musicLabel->setPosition({ audioX - 72.f, 64.f });
+            }
+
+            if (auto sfxSlider = this->getChildByID("sfx-slider")) {
+                sfxSlider->setScale(0.68f);
+                sfxSlider->setPosition({ audioX + 12.f, 34.f });
+            }
+            if (auto sfxLabel = this->getChildByID("sfx-label")) {
+                sfxLabel->setScale(0.75f);
+                sfxLabel->setPosition({ audioX - 72.f, 34.f });
+            }
         });
-        std::sort(audioIcons.begin(), audioIcons.end(), [](CCSprite* a, CCSprite* b) {
-            return a->getPositionX() < b->getPositionX();
-        });
-
-        float audioX = winSize.width - 88.f;
-        for (size_t i = 0; i < sliders.size(); i++) {
-            float rowY = 58.f - i * 28.f;
-            sliders[i]->setScale(0.65f);
-            sliders[i]->setPosition({ audioX + 10.f, rowY });
-
-            if (i < audioIcons.size()) {
-                audioIcons[i]->setScale(0.75f);
-                audioIcons[i]->setPosition({ audioX - 66.f, rowY });
-            }
-        }
     }
 };
