@@ -111,10 +111,8 @@ class $modify(MenuPlusMain, MenuLayer) {
 };
 
 class $modify(MenuPlusPause, PauseLayer) {
-    bool init(bool unfocused) {
-        if (!PauseLayer::init(unfocused)) {
-            return false;
-        }
+    void customSetup() {
+        PauseLayer::customSetup();
 
         auto winSize = CCDirector::sharedDirector()->getWinSize();
         float panelX = 56.f;
@@ -175,7 +173,5 @@ class $modify(MenuPlusPause, PauseLayer) {
                 node->setZOrder(5);
             }
         }
-
-        return true;
     }
 };
