@@ -111,37 +111,33 @@ class $modify(MenuPlusMain, MenuLayer) {
 };
 
 class $modify(MenuPlusPause, PauseLayer) {
-    void customSetup() {
-        PauseLayer::customSetup();
+    void onEnter() {
+        PauseLayer::onEnter();
 
-        queueInMainThread([this] {
-            if (!this->getParent()) return;
+        auto winSize = CCDirector::sharedDirector()->getWinSize();
 
-            auto winSize = CCDirector::sharedDirector()->getWinSize();
+        if (auto rightMenu = this->getChildByID("right-button-menu")) {
+            rightMenu->setPosition({ 74.f, rightMenu->getPositionY() });
+        }
 
-            if (auto rightMenu = this->getChildByID("right-button-menu")) {
-                rightMenu->setPosition({ 74.f, rightMenu->getPositionY() });
-            }
+        float audioX = winSize.width - 95.f;
 
-            float audioX = winSize.width - 95.f;
+        if (auto musicSlider = this->getChildByID("music-slider")) {
+            musicSlider->setScale(0.68f);
+            musicSlider->setPosition({ audioX + 12.f, 64.f });
+        }
+        if (auto musicLabel = this->getChildByID("music-label")) {
+            musicLabel->setScale(0.75f);
+            musicLabel->setPosition({ audioX - 72.f, 64.f });
+        }
 
-            if (auto musicSlider = this->getChildByID("music-slider")) {
-                musicSlider->setScale(0.68f);
-                musicSlider->setPosition({ audioX + 12.f, 64.f });
-            }
-            if (auto musicLabel = this->getChildByID("music-label")) {
-                musicLabel->setScale(0.75f);
-                musicLabel->setPosition({ audioX - 72.f, 64.f });
-            }
-
-            if (auto sfxSlider = this->getChildByID("sfx-slider")) {
-                sfxSlider->setScale(0.68f);
-                sfxSlider->setPosition({ audioX + 12.f, 34.f });
-            }
-            if (auto sfxLabel = this->getChildByID("sfx-label")) {
-                sfxLabel->setScale(0.75f);
-                sfxLabel->setPosition({ audioX - 72.f, 34.f });
-            }
-        });
+        if (auto sfxSlider = this->getChildByID("sfx-slider")) {
+            sfxSlider->setScale(0.68f);
+            sfxSlider->setPosition({ audioX + 12.f, 34.f });
+        }
+        if (auto sfxLabel = this->getChildByID("sfx-label")) {
+            sfxLabel->setScale(0.75f);
+            sfxLabel->setPosition({ audioX - 72.f, 34.f });
+        }
     }
 };
