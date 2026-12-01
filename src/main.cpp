@@ -115,57 +115,59 @@ class $modify(MenuPlusPause, PauseLayer) {
         PauseLayer::customSetup();
 
         auto winSize = CCDirector::sharedDirector()->getWinSize();
-        float panelX = 56.f;
-        float infoX = winSize.width / 2.f + 35.f;
+
+        std::vector<Slider*> sliders;
+        std::vector<CCSprite*> audioIcons;
 
         for (auto child : CCArrayExt<CCNode*>(this->getChildren())) {
-            if (child->getZOrder() < 10) {
-                child->setZOrder(10);
-            }
-
             if (auto menu = typeinfo_cast<CCMenu*>(child)) {
-                if (menu->getChildrenCount() >= 3 && menu->getPositionY() > 80.f && menu->getPositionY() < winSize.height - 60.f) {
-                    menu->setLayout(nullptr);
-                    menu->setAnchorPoint({ 0.f, 0.f });
-                    menu->setPosition({ 0.f, 0.f });
-                    menu->setContentSize(winSize);
-                    menu->setZOrder(15);
+                int count = menu->getChildrenCount();
+                if (count > 0) {
+                    if (auto firstBtn = typeinfo_cast<CCNode*>(menu->getChildren()->objectAtIndex(0))) {
+                        auto worldPos = menu->convertToWorldSpace(firstBtn->getPosition());
+                        if (worldPos.x > winSize.width - 75.f && worldPos.y > winSize.height / 2.f) {
+                            menu->setLayout(nullptr);
+                            menu->setAnchorPoint({ 0.f, 0.f });
+                            menu->setPosition({ 0.f, 0.f });
+                            menu->setContentSize(winSize);
 
-                    int count = menu->getChildrenCount();
-                    float startY = winSize.height / 2.f + ((count - 1) * 52.f) / 2.f;
-                    for (int i = 0; i < count; i++) {
-                        if (auto btn = typeinfo_cast<CCNode*>(menu->getChildren()->objectAtIndex(i))) {
-                            btn->setPosition({ panelX, startY - i * 52.f });
-                            btn->setScale(0.62f);
+                            for (int i = 0; i < count; i++) {
+                                if (auto btn = typeinfo_cast<CCNode*>(menu->getChildren()->objectAtIndex(i))) {
+                                    btn->setPosition({ 64.f, winSize.height - 28.f - i * 38.f });
+                                    btn->setScale(0.85f);
+                                }
+                            }
                         }
                     }
                 }
             }
-            else if (typeinfo_cast<Slider*>(child)) {
-                child->setPositionX(child->getPositionX() + 35.f);
-                child->setScale(child->getScale() * 0.85f);
+            else if (auto slider = typeinfo_cast<Slider*>(child)) {
+                sliders.push_back(slider);
             }
-            else if (typeinfo_cast<CCLabelBMFont*>(child) || typeinfo_cast<CCSprite*>(child)) {
-                if (child->getPositionX() > 90.f && child->getPositionX() < winSize.width - 70.f) {
-                    child->setPositionX(child->getPositionX() + 35.f);
+            else if (auto spr = typeinfo_cast<CCSprite*>(child)) {
+                if (spr->getPositionY() < 95.f && spr->getPositionY() > 40.f && spr->getPositionX() < winSize.width - 100.f) {
+                    audioIcons.push_back(spr);
                 }
             }
         }
 
-        auto sidePanel = CCScale9Sprite::create("square02b_001.png");
-        sidePanel->setColor({ 15, 15, 22 });
-        sidePanel->setOpacity(215);
-        sidePanel->setContentSize({ 88.f, winSize.height - 24.f });
-        sidePanel->setPosition({ panelX, winSize.height / 2.f });
-        sidePanel->setID("menuplus-pause-panel"_spr);
-        this->addChild(sidePanel, 2);
+        std::sort(sliders.begin(), sliders.end(), [](Slider* a, Slider* b) {
+            return a->getPositionX() < b->getPositionX();
+        });
+        std::sort(audioIcons.begin(), audioIcons.end(), [](CCSprite* a, CCSprite* b) {
+            return a->getPositionX() < b->getPositionX();
+        });
 
-        auto infoCard = CCScale9Sprite::create("square02b_001.png");
-        infoCard->setColor({ 15, 15, 22 });
-        infoCard->setOpacity(215);
-        infoCard->setContentSize({ 330.f, 220.f });
-        infoCard->setPosition({ infoX, winSize.height / 2.f });
-        infoCard->setID("menuplus-info-card"_spr);
-        this->addChild(infoCard, 2);
+        float audioX = winSize.width - 88.f;
+        for (size_t i = 0; i < sliders.size(); i++) {
+            float rowY = 58.f - i * 28.f;
+            sliders[i]->setScale(0.65f);
+            sliders[i]->setPosition({ audioX + 10.f, rowY });
+
+            if (i < audioIcons.size()) {
+                audioIcons[i]->setScale(0.75f);
+                audioIcons[i]->setPosition({ audioX - 66.f, rowY });
+            }
+        }
     }
 };
