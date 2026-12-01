@@ -111,71 +111,71 @@ class $modify(MenuPlusMain, MenuLayer) {
 };
 
 class $modify(MenuPlusPause, PauseLayer) {
-    void customSetup() {
-        PauseLayer::customSetup();
+    bool init(bool unfocused) {
+        if (!PauseLayer::init(unfocused)) {
+            return false;
+        }
 
         auto winSize = CCDirector::sharedDirector()->getWinSize();
-        float panelX = 67.f;
+        float panelX = 56.f;
 
         auto sidePanel = CCScale9Sprite::create("square02b_001.png");
         sidePanel->setColor({ 15, 15, 22 });
-        sidePanel->setOpacity(210);
-        sidePanel->setContentSize({ 110.f, winSize.height - 24.f });
+        sidePanel->setOpacity(215);
+        sidePanel->setContentSize({ 88.f, winSize.height - 24.f });
         sidePanel->setPosition({ panelX, winSize.height / 2.f });
-        sidePanel->setID("menuplus-side-panel"_spr);
+        sidePanel->setID("menuplus-pause-panel"_spr);
         this->addChild(sidePanel, 1);
 
         if (auto centerMenu = this->getChildByID("center-button-menu")) {
             auto layout = ColumnLayout::create()
-                ->setGap(12.f)
+                ->setGap(10.f)
                 ->setAxisReverse(true)
                 ->setAxisAlignment(AxisAlignment::Center);
 
             centerMenu->setLayout(layout);
-            centerMenu->setContentSize({ 90.f, winSize.height - 40.f });
+            centerMenu->setContentSize({ 80.f, winSize.height - 36.f });
             centerMenu->setPosition({ panelX, winSize.height / 2.f });
-            centerMenu->setScale(0.75f);
+            centerMenu->setScale(0.68f);
             centerMenu->updateLayout();
             centerMenu->setZOrder(5);
-
-            sidePanel->setPositionX(-60.f);
-            sidePanel->runAction(CCEaseExponentialOut::create(
-                CCMoveTo::create(0.3f, { panelX, winSize.height / 2.f })
-            ));
-
-            centerMenu->setPositionX(-60.f);
-            centerMenu->runAction(CCEaseExponentialOut::create(
-                CCMoveTo::create(0.3f, { panelX, winSize.height / 2.f })
-            ));
         }
+
+        if (auto leftMenu = this->getChildByID("left-button-menu")) {
+            leftMenu->setPositionX(125.f);
+            leftMenu->setScale(0.8f);
+        }
+
+        float infoX = winSize.width / 2.f + 35.f;
+
+        auto infoCard = CCScale9Sprite::create("square02b_001.png");
+        infoCard->setColor({ 15, 15, 22 });
+        infoCard->setOpacity(215);
+        infoCard->setContentSize({ 330.f, 210.f });
+        infoCard->setPosition({ infoX, winSize.height / 2.f + 5.f });
+        infoCard->setID("menuplus-info-card"_spr);
+        this->addChild(infoCard, 1);
 
         if (auto levelName = this->getChildByID("level-name")) {
-            levelName->setAnchorPoint({ 1.f, 0.5f });
-            levelName->setPosition({ winSize.width - 25.f, winSize.height - 30.f });
+            levelName->setPosition({ infoX, winSize.height / 2.f + 82.f });
             levelName->setScale(0.75f);
+            levelName->setZOrder(5);
         }
 
-        const char* barIDs[] = {
+        const char* shiftIDs[] = {
             "normal-progress-bar", "normal-progress-label", "normal-mode-label",
-            "practice-progress-bar", "practice-progress-label", "practice-mode-label"
-        };
-        for (auto id : barIDs) {
-            if (auto node = this->getChildByID(id)) {
-                node->setPositionX(node->getPositionX() + 75.f);
-                node->setPositionY(node->getPositionY() + 15.f);
-                node->setScale(node->getScale() * 0.85f);
-            }
-        }
-
-        const char* audioIDs[] = {
+            "practice-progress-bar", "practice-progress-label", "practice-mode-label",
             "music-slider", "music-label",
             "sfx-slider", "sfx-label"
         };
-        for (auto id : audioIDs) {
+        for (auto id : shiftIDs) {
             if (auto node = this->getChildByID(id)) {
-                node->setPositionX(node->getPositionX() + 65.f);
+                node->setPositionX(node->getPositionX() + 35.f);
                 node->setScale(node->getScale() * 0.85f);
+                node->setZOrder(5);
             }
         }
+
+        return true;
     }
 };
