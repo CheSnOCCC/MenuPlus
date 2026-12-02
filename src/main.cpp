@@ -129,23 +129,37 @@ class $modify(MenuPlusPause, PauseLayer) {
                 }
             }
 
-            float audioX = winSize.width - 82.f;
+            float sliderX = winSize.width - 145.f;
+            float iconX = sliderX - 18.f;
 
             if (auto musicSlider = self->getChildByIDRecursive("music-slider")) {
                 musicSlider->setScale(0.62f);
-                musicSlider->setPosition({ audioX, 66.f });
-            }
-            if (auto musicLabel = self->getChildByIDRecursive("music-label")) {
-                musicLabel->setScale(0.75f);
-                musicLabel->setPosition({ audioX - 78.f, 66.f });
+                musicSlider->setPosition({ sliderX, 66.f });
             }
             if (auto sfxSlider = self->getChildByIDRecursive("sfx-slider")) {
                 sfxSlider->setScale(0.62f);
-                sfxSlider->setPosition({ audioX, 34.f });
+                sfxSlider->setPosition({ sliderX, 34.f });
             }
-            if (auto sfxLabel = self->getChildByIDRecursive("sfx-label")) {
-                sfxLabel->setScale(0.75f);
-                sfxLabel->setPosition({ audioX - 78.f, 34.f });
+
+            std::vector<CCNode*> icons;
+            for (auto child : CCArrayExt<CCNode*>(self->getChildren())) {
+                if (typeinfo_cast<CCSprite*>(child)) {
+                    if (child->getPositionY() > 40.f && child->getPositionY() < 95.f && child->getPositionX() < winSize.width * 0.65f) {
+                        icons.push_back(child);
+                    }
+                }
+            }
+            std::sort(icons.begin(), icons.end(), [](CCNode* a, CCNode* b) {
+                return a->getPositionX() < b->getPositionX();
+            });
+
+            if (icons.size() >= 1) {
+                icons[0]->setScale(0.75f);
+                icons[0]->setPosition({ iconX, 66.f });
+            }
+            if (icons.size() >= 2) {
+                icons[1]->setScale(0.75f);
+                icons[1]->setPosition({ iconX, 34.f });
             }
         });
     }
