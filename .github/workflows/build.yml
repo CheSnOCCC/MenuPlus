@@ -37,9 +37,9 @@ jobs:
       - uses: actions/checkout@v7
 
       - name: Generate logo.png
+        shell: python
         run: |
-          python3 - << 'EOF'
-          import zlib, struct, math
+          import zlib, struct
 
           W, H = 512, 512
           buf = bytearray(W * H * 4)
@@ -111,7 +111,6 @@ jobs:
           png = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr) + chunk(b"IDAT", zlib.compress(bytes(raw), 6)) + chunk(b"IEND", b"")
           with open("logo.png", "wb") as f:
               f.write(png)
-          EOF
 
       - name: Build the mod
         uses: geode-sdk/build-geode-mod@main
