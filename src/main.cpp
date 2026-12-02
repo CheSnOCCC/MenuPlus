@@ -128,47 +128,24 @@ class $modify(MenuPlusPause, PauseLayer) {
                     }
                 }
             }
-            else {
-                for (auto child : CCArrayExt<CCNode*>(self->getChildren())) {
-                    if (auto menu = typeinfo_cast<CCMenu*>(child)) {
-                        for (auto item : CCArrayExt<CCNode*>(menu->getChildren())) {
-                            auto wp = menu->convertToWorldSpace(item->getPosition());
-                            if (wp.x > winSize.width - 65.f && wp.y > winSize.height * 0.45f) {
-                                menu->setLayout(nullptr);
-                                item->setPosition(menu->convertToNodeSpace({ 68.f, wp.y }));
-                            }
-                        }
-                    }
-                }
-            }
-
-            std::vector<Slider*> sliders;
-            for (auto child : CCArrayExt<CCNode*>(self->getChildren())) {
-                if (auto slider = typeinfo_cast<Slider*>(child)) {
-                    sliders.push_back(slider);
-                }
-            }
-            std::sort(sliders.begin(), sliders.end(), [](Slider* a, Slider* b) {
-                return a->getPositionX() < b->getPositionX();
-            });
 
             float audioX = winSize.width - 82.f;
-            for (size_t i = 0; i < sliders.size(); i++) {
-                float oldX = sliders[i]->getPositionX();
-                float oldY = sliders[i]->getPositionY();
-                float newY = 66.f - i * 30.f;
 
-                for (auto child : CCArrayExt<CCNode*>(self->getChildren())) {
-                    if (child != sliders[i] && !typeinfo_cast<CCMenu*>(child) && !typeinfo_cast<Slider*>(child)) {
-                        if (std::abs(child->getPositionY() - oldY) < 15.f && child->getPositionX() < oldX && child->getPositionX() > oldX - 130.f) {
-                            child->setScale(0.75f);
-                            child->setPosition({ audioX - 78.f, newY });
-                        }
-                    }
-                }
-
-                sliders[i]->setScale(0.62f);
-                sliders[i]->setPosition({ audioX, newY });
+            if (auto musicSlider = self->getChildByIDRecursive("music-slider")) {
+                musicSlider->setScale(0.62f);
+                musicSlider->setPosition({ audioX, 66.f });
+            }
+            if (auto musicLabel = self->getChildByIDRecursive("music-label")) {
+                musicLabel->setScale(0.75f);
+                musicLabel->setPosition({ audioX - 78.f, 66.f });
+            }
+            if (auto sfxSlider = self->getChildByIDRecursive("sfx-slider")) {
+                sfxSlider->setScale(0.62f);
+                sfxSlider->setPosition({ audioX, 34.f });
+            }
+            if (auto sfxLabel = self->getChildByIDRecursive("sfx-label")) {
+                sfxLabel->setScale(0.75f);
+                sfxLabel->setPosition({ audioX - 78.f, 34.f });
             }
         });
     }
