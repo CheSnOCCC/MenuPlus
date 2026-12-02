@@ -267,12 +267,6 @@ class $modify(MenuPlusMain, MenuLayer) {
     }
 };
 class $modify(MenuPlusPause, PauseLayer) {
-    void onHide(CCObject* sender) {
-        PauseLayer::onHide(sender);
-        if (auto m = this->getChildByID("menuplus-music-slider"_spr)) m->setVisible(false);
-        if (auto s = this->getChildByID("menuplus-sfx-slider"_spr)) s->setVisible(false);
-    }
-
     void customSetup() {
         PauseLayer::customSetup();
 
