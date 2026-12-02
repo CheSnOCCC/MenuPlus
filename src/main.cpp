@@ -9,7 +9,7 @@ protected:
     bool m_isMusic = true;
     bool m_dragging = false;
     float m_barHeight = 95.f;
-    CCSprite* m_fill = nullptr;
+    CCScale9Sprite* m_fill = nullptr;
     CCSprite* m_thumb = nullptr;
 
 public:
@@ -36,22 +36,25 @@ public:
         auto groove = CCScale9Sprite::create("square02b_001.png");
         groove->setColor({ 15, 15, 22 });
         groove->setOpacity(220);
-        groove->setContentSize({ 8.f, m_barHeight });
+        groove->setContentSize({ 10.f, m_barHeight });
         groove->setAnchorPoint({ 0.5f, 0.f });
         groove->setPosition({ cx, bottomY });
         this->addChild(groove, 1);
 
-        m_fill = CCSprite::create("whiteSquare60_001.png");
+        m_fill = CCScale9Sprite::create("square02b_001.png");
         m_fill->setColor({ 0, 220, 255 });
+        m_fill->setOpacity(255);
         m_fill->setAnchorPoint({ 0.5f, 0.f });
         m_fill->setPosition({ cx, bottomY });
         this->addChild(m_fill, 2);
 
-        m_thumb = CCSprite::createWithSpriteFrameName("sliderthumb.png");
-        if (!m_thumb) m_thumb = CCSprite::create("whiteSquare60_001.png");
-        m_thumb->setScale(0.65f);
-        m_thumb->setPosition({ cx, bottomY });
-        this->addChild(m_thumb, 3);
+        m_thumb = CCSprite::create("sliderthumb.png");
+        if (!m_thumb) m_thumb = CCSprite::createWithSpriteFrameName("sliderthumb.png");
+        if (m_thumb) {
+            m_thumb->setScale(0.75f);
+            m_thumb->setPosition({ cx, bottomY });
+            this->addChild(m_thumb, 3);
+        }
 
         auto engine = FMODAudioEngine::sharedEngine();
         float vol = m_isMusic ? engine->getBackgroundMusicVolume() : engine->getEffectsVolume();
@@ -70,8 +73,12 @@ public:
         float h = m_barHeight * val;
 
         if (m_fill) {
-            m_fill->setScaleX(6.f / m_fill->getContentSize().width);
-            m_fill->setScaleY(std::max(0.001f, h / m_fill->getContentSize().height));
+            if (h < 2.f) {
+                m_fill->setVisible(false);
+            } else {
+                m_fill->setVisible(true);
+                m_fill->setContentSize({ 8.f, h });
+            }
         }
         if (m_thumb) {
             m_thumb->setPositionY(bottomY + h);
