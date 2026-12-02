@@ -10,16 +10,15 @@ protected:
     bool m_isMusic = true;
     bool m_dragging = false;
     float m_barHeight = 95.f;
-    float m_baseX = 36.f;
     CCScale9Sprite* m_fill = nullptr;
     CCSprite* m_thumb = nullptr;
     CCNode* m_watchNode = nullptr;
     CCNode* m_iconNode = nullptr;
 
 public:
-    static VerticalVolumeSlider* create(bool isMusic, float baseX) {
+    static VerticalVolumeSlider* create(bool isMusic) {
         auto ret = new VerticalVolumeSlider();
-        if (ret && ret->init(isMusic, baseX)) {
+        if (ret && ret->init(isMusic)) {
             ret->autorelease();
             return ret;
         }
@@ -32,62 +31,27 @@ public:
         m_iconNode = icon;
     }
 
-    bool isNodeHidden(CCNode* node) {
-        if (!node) return false;
-        if (!node->isVisible()) return true;
-        if (auto rgba = typeinfo_cast<CCRGBAProtocol*>(node)) {
-            if (rgba->getOpacity() < 20) return true;
-        }
-        return false;
-    }
-
     bool isHudHidden() {
         auto p = this->getParent();
         if (!p) return true;
-        if (auto title = p->getChildByIDRecursive("level-name")) {
-            if (isNodeHidden(title)) return true;
-        }
-        if (m_watchNode) {
-            if (isNodeHidden(m_watchNode)) return true;
-            if (m_watchNode->getChildrenCount() > 0) {
-                if (auto first = typeinfo_cast<CCNode*>(m_watchNode->getChildren()->objectAtIndex(0))) {
-                    if (isNodeHidden(first)) return true;
+        if (auto rm = p->getChildByIDRecursive("right-button-menu")) {
+            if (!rm->isVisible()) return true;
+            if (rm->getChildrenCount() > 0) {
+                if (auto btn = typeinfo_cast<CCNode*>(rm->getChildren()->objectAtIndex(0))) {
+                    if (!btn->isVisible()) return true;
+                    if (auto rgba = typeinfo_cast<CCRGBAProtocol*>(btn)) {
+                        if (rgba->getOpacity() < 50) return true;
+                    }
                 }
             }
         }
+        if (m_watchNode && !m_watchNode->isVisible()) return true;
         return false;
     }
 
-    bool isTimeWarpOpen() {
-        auto p = this->getParent();
-        if (!p) return false;
-        if (auto tw = p->getChildByIDRecursive("time-warp-slider")) {
-            if (tw->isVisible()) return true;
-        }
-        bool found = false;
-        std::function<void(CCNode*)> scan = [&](CCNode* node) {
-            if (!node || found) return;
-            if (typeinfo_cast<Slider*>(node) && node->isVisible()) {
-                auto id = node->getID();
-                if (id != "music-slider" && id != "sfx-slider") {
-                    found = true;
-                    return;
-                }
-            }
-            if (node->getChildren()) {
-                for (auto c : CCArrayExt<CCNode*>(node->getChildren())) {
-                    scan(c);
-                }
-            }
-        };
-        scan(p);
-        return found;
-    }
-
-    bool init(bool isMusic, float baseX) {
+    bool init(bool isMusic) {
         if (!CCLayer::init()) return false;
         m_isMusic = isMusic;
-        m_baseX = baseX;
         this->setContentSize({ 34.f, m_barHeight + 24.f });
         this->ignoreAnchorPointForPosition(false);
         this->setAnchorPoint({ 0.5f, 0.5f });
@@ -137,15 +101,6 @@ public:
             return;
         }
         if (m_iconNode) m_iconNode->setVisible(true);
-
-        float targetX = isTimeWarpOpen() ? (m_baseX + 86.f) : m_baseX;
-        this->setPositionX(targetX);
-        if (m_iconNode) {
-            if (auto ip = m_iconNode->getParent()) {
-                m_iconNode->setPosition(ip->convertToNodeSpace({ targetX, 38.f }));
-            }
-        }
-
         CCLayer::visit();
     }
 
@@ -312,6 +267,12 @@ class $modify(MenuPlusMain, MenuLayer) {
     }
 };
 class $modify(MenuPlusPause, PauseLayer) {
+    void onHide(CCObject* sender) {
+        PauseLayer::onHide(sender);
+        if (auto m = this->getChildByID("menuplus-music-slider"_spr)) m->setVisible(false);
+        if (auto s = this->getChildByID("menuplus-sfx-slider"_spr)) s->setVisible(false);
+    }
+
     void customSetup() {
         PauseLayer::customSetup();
 
@@ -326,6 +287,16 @@ class $modify(MenuPlusPause, PauseLayer) {
                 for (int i = 0; i < rightMenu->getChildrenCount(); i++) {
                     if (auto btn = typeinfo_cast<CCNode*>(rightMenu->getChildren()->objectAtIndex(i))) {
                         btn->setPosition({ 68.f, winSize.height - 28.f - i * 40.f });
+                    }
+                }
+            }
+
+            if (auto twMenu = self->getChildByIDRecursive("time-warp-menu")) {
+                twMenu->setPositionX(32.f);
+            } else {
+                for (auto child : CCArrayExt<CCNode*>(self->getChildren())) {
+                    if (child->getPositionX() > 40.f && child->getPositionX() < 110.f && child->getPositionY() < 160.f && child->getChildrenCount() >= 3) {
+                        child->setPositionX(32.f);
                     }
                 }
             }
@@ -388,15 +359,15 @@ class $modify(MenuPlusPause, PauseLayer) {
                 sfxSlider->setVisible(false);
             }
 
-            float musicColX = 36.f;
-            float sfxColX = 82.f;
+            float musicColX = 78.f;
+            float sfxColX = 114.f;
 
-            auto vMusic = VerticalVolumeSlider::create(true, musicColX);
+            auto vMusic = VerticalVolumeSlider::create(true);
             vMusic->setPosition({ musicColX, 114.f });
             vMusic->setID("menuplus-music-slider"_spr);
             self->addChild(vMusic, 25);
 
-            auto vSfx = VerticalVolumeSlider::create(false, sfxColX);
+            auto vSfx = VerticalVolumeSlider::create(false);
             vSfx->setPosition({ sfxColX, 114.f });
             vSfx->setID("menuplus-sfx-slider"_spr);
             self->addChild(vSfx, 25);
