@@ -10,13 +10,16 @@ protected:
     bool m_isMusic = true;
     bool m_dragging = false;
     float m_barHeight = 95.f;
+    float m_baseX = 36.f;
     CCScale9Sprite* m_fill = nullptr;
     CCSprite* m_thumb = nullptr;
+    CCNode* m_watchNode = nullptr;
+    CCNode* m_iconNode = nullptr;
 
 public:
-    static VerticalVolumeSlider* create(bool isMusic) {
+    static VerticalVolumeSlider* create(bool isMusic, float baseX) {
         auto ret = new VerticalVolumeSlider();
-        if (ret && ret->init(isMusic)) {
+        if (ret && ret->init(isMusic, baseX)) {
             ret->autorelease();
             return ret;
         }
@@ -24,9 +27,15 @@ public:
         return nullptr;
     }
 
-    bool init(bool isMusic) {
+    void setWatchAndIcon(CCNode* watch, CCNode* icon) {
+        m_watchNode = watch;
+        m_iconNode = icon;
+    }
+
+    bool init(bool isMusic, float baseX) {
         if (!CCLayer::init()) return false;
         m_isMusic = isMusic;
+        m_baseX = baseX;
         this->setContentSize({ 34.f, m_barHeight + 24.f });
         this->ignoreAnchorPointForPosition(false);
         this->setAnchorPoint({ 0.5f, 0.5f });
@@ -70,6 +79,34 @@ public:
         return true;
     }
 
+    void visit() override {
+        if (m_watchNode && !m_watchNode->isVisible()) {
+            if (m_iconNode) m_iconNode->setVisible(false);
+            return;
+        }
+        if (m_iconNode) m_iconNode->setVisible(true);
+
+        bool timeSliderOpen = false;
+        if (auto p = this->getParent()) {
+            for (auto child : CCArrayExt<CCNode*>(p->getChildren())) {
+                if (typeinfo_cast<Slider*>(child) && child->isVisible()) {
+                    timeSliderOpen = true;
+                    break;
+                }
+            }
+        }
+
+        float targetX = timeSliderOpen ? (m_baseX + 74.f) : m_baseX;
+        this->setPositionX(targetX);
+        if (m_iconNode) {
+            if (auto ip = m_iconNode->getParent()) {
+                m_iconNode->setPosition(ip->convertToNodeSpace({ targetX, 38.f }));
+            }
+        }
+
+        CCLayer::visit();
+    }
+
     void updateVisuals(float val) {
         val = std::clamp(val, 0.f, 1.f);
         float bottomY = 12.f;
@@ -104,7 +141,7 @@ public:
     }
 
     bool ccTouchBegan(CCTouch* touch, CCEvent*) override {
-        if (!this->isVisible()) return false;
+        if (!this->isVisible() || (m_watchNode && !m_watchNode->isVisible())) return false;
         auto local = this->convertToNodeSpace(touch->getLocation());
         auto size = this->getContentSize();
         if (local.x >= -6.f && local.x <= size.width + 6.f && local.y >= 0.f && local.y <= size.height) {
@@ -251,34 +288,41 @@ class $modify(MenuPlusPause, PauseLayer) {
                 }
             }
 
-            if (auto centerMenu = self->getChildByIDRecursive("center-button-menu")) {
+            auto centerMenu = self->getChildByIDRecursive("center-button-menu");
+            if (centerMenu) {
                 centerMenu->setLayout(nullptr);
                 centerMenu->setAnchorPoint({ 0.f, 0.f });
                 centerMenu->setPosition({ 0.f, 0.f });
 
-                std::vector<CCNode*> btns;
-                for (int i = 0; i < centerMenu->getChildrenCount(); i++) {
-                    if (auto btn = typeinfo_cast<CCNode*>(centerMenu->getChildren()->objectAtIndex(i))) {
-                        btns.push_back(btn);
-                    }
-                }
-                std::sort(btns.begin(), btns.end(), [](CCNode* a, CCNode* b) {
-                    return a->getPositionX() < b->getPositionX();
-                });
-
                 float cx = winSize.width / 2.f;
-                if (btns.size() >= 4) {
-                    btns[0]->setPosition({ cx, 86.f });
-                    btns[0]->setScale(0.72f);
 
-                    btns[1]->setPosition({ cx, 152.f });
-                    btns[1]->setScale(0.85f);
+                auto playBtn = centerMenu->getChildByID("play-button");
+                auto exitBtn = centerMenu->getChildByID("exit-button");
+                auto practiceBtn = centerMenu->getChildByID("practice-button");
+                auto restartBtn = centerMenu->getChildByID("restart-button");
+                auto editorBtn = centerMenu->getChildByID("editor-button");
 
-                    btns[2]->setPosition({ cx - 95.f, 94.f });
-                    btns[2]->setScale(0.75f);
+                if (playBtn) {
+                    playBtn->setPosition({ cx, 156.f });
+                    playBtn->setScale(0.85f);
+                }
+                if (exitBtn) {
+                    exitBtn->setPosition({ cx - 95.f, 102.f });
+                    exitBtn->setScale(0.75f);
+                }
+                if (restartBtn) {
+                    restartBtn->setPosition({ cx + 95.f, 102.f });
+                    restartBtn->setScale(0.75f);
+                }
 
-                    btns[3]->setPosition({ cx + 95.f, 94.f });
-                    btns[3]->setScale(0.75f);
+                if (editorBtn && practiceBtn) {
+                    practiceBtn->setPosition({ cx - 34.f, 92.f });
+                    practiceBtn->setScale(0.68f);
+                    editorBtn->setPosition({ cx + 34.f, 92.f });
+                    editorBtn->setScale(0.68f);
+                } else if (practiceBtn) {
+                    practiceBtn->setPosition({ cx, 88.f });
+                    practiceBtn->setScale(0.72f);
                 }
             }
 
@@ -292,12 +336,12 @@ class $modify(MenuPlusPause, PauseLayer) {
             float musicColX = 36.f;
             float sfxColX = 82.f;
 
-            auto vMusic = VerticalVolumeSlider::create(true);
+            auto vMusic = VerticalVolumeSlider::create(true, musicColX);
             vMusic->setPosition({ musicColX, 114.f });
             vMusic->setID("menuplus-music-slider"_spr);
             self->addChild(vMusic, 25);
 
-            auto vSfx = VerticalVolumeSlider::create(false);
+            auto vSfx = VerticalVolumeSlider::create(false, sfxColX);
             vSfx->setPosition({ sfxColX, 114.f });
             vSfx->setID("menuplus-sfx-slider"_spr);
             self->addChild(vSfx, 25);
@@ -329,6 +373,9 @@ class $modify(MenuPlusPause, PauseLayer) {
                 if (foundSprites.size() >= 1) musicIcon = foundSprites[0];
                 if (foundSprites.size() >= 2) sfxIcon = foundSprites[1];
             }
+
+            vMusic->setWatchAndIcon(centerMenu, musicIcon);
+            vSfx->setWatchAndIcon(centerMenu, sfxIcon);
 
             if (musicIcon) {
                 musicIcon->setScale(0.75f);
