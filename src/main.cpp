@@ -300,28 +300,29 @@ class $modify(MenuPlusPause, PauseLayer) {
                 auto exitBtn = centerMenu->getChildByID("exit-button");
                 auto practiceBtn = centerMenu->getChildByID("practice-button");
                 auto restartBtn = centerMenu->getChildByID("restart-button");
-                auto editorBtn = centerMenu->getChildByID("editor-button");
+                auto editBtn = centerMenu->getChildByID("edit-button");
+                if (!editBtn) editBtn = centerMenu->getChildByID("editor-button");
 
                 if (playBtn) {
-                    playBtn->setPosition({ cx, 156.f });
-                    playBtn->setScale(0.85f);
+                    playBtn->setPosition({ cx, 172.f });
+                    playBtn->setScale(0.82f);
                 }
                 if (exitBtn) {
-                    exitBtn->setPosition({ cx - 95.f, 102.f });
-                    exitBtn->setScale(0.75f);
+                    exitBtn->setPosition({ cx - 95.f, 118.f });
+                    exitBtn->setScale(0.72f);
                 }
                 if (restartBtn) {
-                    restartBtn->setPosition({ cx + 95.f, 102.f });
-                    restartBtn->setScale(0.75f);
+                    restartBtn->setPosition({ cx + 95.f, 118.f });
+                    restartBtn->setScale(0.72f);
                 }
 
-                if (editorBtn && practiceBtn) {
-                    practiceBtn->setPosition({ cx - 34.f, 92.f });
-                    practiceBtn->setScale(0.68f);
-                    editorBtn->setPosition({ cx + 34.f, 92.f });
-                    editorBtn->setScale(0.68f);
+                if (editBtn && practiceBtn) {
+                    practiceBtn->setPosition({ cx - 34.f, 108.f });
+                    practiceBtn->setScale(0.65f);
+                    editBtn->setPosition({ cx + 34.f, 108.f });
+                    editBtn->setScale(0.65f);
                 } else if (practiceBtn) {
-                    practiceBtn->setPosition({ cx, 88.f });
+                    practiceBtn->setPosition({ cx, 98.f });
                     practiceBtn->setScale(0.72f);
                 }
             }
