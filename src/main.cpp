@@ -129,37 +129,61 @@ class $modify(MenuPlusPause, PauseLayer) {
                 }
             }
 
-            float sliderX = winSize.width - 145.f;
-            float iconX = sliderX - 18.f;
+            float sliderWorldX = winSize.width - 140.f;
+            float iconWorldX = sliderWorldX - 18.f;
 
             if (auto musicSlider = self->getChildByIDRecursive("music-slider")) {
-                musicSlider->setScale(0.62f);
-                musicSlider->setPosition({ sliderX, 66.f });
-            }
-            if (auto sfxSlider = self->getChildByIDRecursive("sfx-slider")) {
-                sfxSlider->setScale(0.62f);
-                sfxSlider->setPosition({ sliderX, 34.f });
-            }
-
-            std::vector<CCNode*> icons;
-            for (auto child : CCArrayExt<CCNode*>(self->getChildren())) {
-                if (typeinfo_cast<CCSprite*>(child)) {
-                    if (child->getPositionY() > 40.f && child->getPositionY() < 95.f && child->getPositionX() < winSize.width * 0.65f) {
-                        icons.push_back(child);
-                    }
+                musicSlider->setScale(0.58f);
+                if (auto p = musicSlider->getParent()) {
+                    musicSlider->setPosition(p->convertToNodeSpace({ sliderWorldX, 66.f }));
                 }
             }
-            std::sort(icons.begin(), icons.end(), [](CCNode* a, CCNode* b) {
-                return a->getPositionX() < b->getPositionX();
-            });
-
-            if (icons.size() >= 1) {
-                icons[0]->setScale(0.75f);
-                icons[0]->setPosition({ iconX, 66.f });
+            if (auto sfxSlider = self->getChildByIDRecursive("sfx-slider")) {
+                sfxSlider->setScale(0.58f);
+                if (auto p = sfxSlider->getParent()) {
+                    sfxSlider->setPosition(p->convertToNodeSpace({ sliderWorldX, 34.f }));
+                }
             }
-            if (icons.size() >= 2) {
-                icons[1]->setScale(0.75f);
-                icons[1]->setPosition({ iconX, 34.f });
+
+            CCNode* musicIcon = self->getChildByIDRecursive("music-icon");
+            if (!musicIcon) musicIcon = self->getChildByIDRecursive("music-label");
+
+            CCNode* sfxIcon = self->getChildByIDRecursive("sfx-icon");
+            if (!sfxIcon) sfxIcon = self->getChildByIDRecursive("sfx-label");
+
+            if (!musicIcon || !sfxIcon) {
+                std::vector<CCNode*> foundSprites;
+                std::function<void(CCNode*)> findSprites = [&](CCNode* node) {
+                    if (!node || !node->getChildren()) return;
+                    for (auto child : CCArrayExt<CCNode*>(node->getChildren())) {
+                        if (typeinfo_cast<CCSprite*>(child) && node == self.data()) {
+                            auto wp = node->convertToWorldSpace(child->getPosition());
+                            if (wp.y > 40.f && wp.y < 100.f && wp.x < winSize.width * 0.65f) {
+                                foundSprites.push_back(child);
+                            }
+                        }
+                        findSprites(child);
+                    }
+                };
+                findSprites(self.data());
+                std::sort(foundSprites.begin(), foundSprites.end(), [](CCNode* a, CCNode* b) {
+                    return a->getPositionX() < b->getPositionX();
+                });
+                if (foundSprites.size() >= 1) musicIcon = foundSprites[0];
+                if (foundSprites.size() >= 2) sfxIcon = foundSprites[1];
+            }
+
+            if (musicIcon) {
+                musicIcon->setScale(0.75f);
+                if (auto p = musicIcon->getParent()) {
+                    musicIcon->setPosition(p->convertToNodeSpace({ iconWorldX, 66.f }));
+                }
+            }
+            if (sfxIcon) {
+                sfxIcon->setScale(0.75f);
+                if (auto p = sfxIcon->getParent()) {
+                    sfxIcon->setPosition(p->convertToNodeSpace({ iconWorldX, 34.f }));
+                }
             }
         });
     }
