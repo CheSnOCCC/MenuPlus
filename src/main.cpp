@@ -4,6 +4,118 @@
 
 using namespace geode::prelude;
 
+class VerticalVolumeSlider : public CCLayer {
+protected:
+    bool m_isMusic = true;
+    bool m_dragging = false;
+    float m_barHeight = 95.f;
+    CCSprite* m_fill = nullptr;
+    CCSprite* m_thumb = nullptr;
+
+public:
+    static VerticalVolumeSlider* create(bool isMusic) {
+        auto ret = new VerticalVolumeSlider();
+        if (ret && ret->init(isMusic)) {
+            ret->autorelease();
+            return ret;
+        }
+        CC_SAFE_DELETE(ret);
+        return nullptr;
+    }
+
+    bool init(bool isMusic) {
+        if (!CCLayer::init()) return false;
+        m_isMusic = isMusic;
+        this->setContentSize({ 34.f, m_barHeight + 24.f });
+        this->ignoreAnchorPointForPosition(false);
+        this->setAnchorPoint({ 0.5f, 0.5f });
+
+        float cx = 17.f;
+        float bottomY = 12.f;
+
+        auto groove = CCScale9Sprite::create("square02b_001.png");
+        groove->setColor({ 15, 15, 22 });
+        groove->setOpacity(220);
+        groove->setContentSize({ 8.f, m_barHeight });
+        groove->setAnchorPoint({ 0.5f, 0.f });
+        groove->setPosition({ cx, bottomY });
+        this->addChild(groove, 1);
+
+        m_fill = CCSprite::create("whiteSquare60_001.png");
+        m_fill->setColor({ 0, 220, 255 });
+        m_fill->setAnchorPoint({ 0.5f, 0.f });
+        m_fill->setPosition({ cx, bottomY });
+        this->addChild(m_fill, 2);
+
+        m_thumb = CCSprite::createWithSpriteFrameName("sliderthumb.png");
+        if (!m_thumb) m_thumb = CCSprite::create("whiteSquare60_001.png");
+        m_thumb->setScale(0.65f);
+        m_thumb->setPosition({ cx, bottomY });
+        this->addChild(m_thumb, 3);
+
+        auto engine = FMODAudioEngine::sharedEngine();
+        float vol = m_isMusic ? engine->getBackgroundMusicVolume() : engine->getEffectsVolume();
+        updateVisuals(vol);
+
+        this->setTouchMode(kCCTouchesOneByOne);
+        this->setTouchEnabled(true);
+        this->setTouchPriority(-500);
+
+        return true;
+    }
+
+    void updateVisuals(float val) {
+        val = std::clamp(val, 0.f, 1.f);
+        float bottomY = 12.f;
+        float h = m_barHeight * val;
+
+        if (m_fill) {
+            m_fill->setScaleX(6.f / m_fill->getContentSize().width);
+            m_fill->setScaleY(std::max(0.001f, h / m_fill->getContentSize().height));
+        }
+        if (m_thumb) {
+            m_thumb->setPositionY(bottomY + h);
+        }
+    }
+
+    void applyTouch(CCTouch* touch) {
+        auto local = this->convertToNodeSpace(touch->getLocation());
+        float val = (local.y - 12.f) / m_barHeight;
+        val = std::clamp(val, 0.f, 1.f);
+
+        auto engine = FMODAudioEngine::sharedEngine();
+        if (m_isMusic) {
+            engine->setBackgroundMusicVolume(val);
+        } else {
+            engine->setEffectsVolume(val);
+        }
+        updateVisuals(val);
+    }
+
+    bool ccTouchBegan(CCTouch* touch, CCEvent*) override {
+        if (!this->isVisible()) return false;
+        auto local = this->convertToNodeSpace(touch->getLocation());
+        auto size = this->getContentSize();
+        if (local.x >= -6.f && local.x <= size.width + 6.f && local.y >= 0.f && local.y <= size.height) {
+            m_dragging = true;
+            applyTouch(touch);
+            return true;
+        }
+        return false;
+    }
+
+    void ccTouchMoved(CCTouch* touch, CCEvent*) override {
+        if (m_dragging) applyTouch(touch);
+    }
+
+    void ccTouchEnded(CCTouch*, CCEvent*) override {
+        m_dragging = false;
+    }
+
+    void ccTouchCancelled(CCTouch*, CCEvent*) override {
+        m_dragging = false;
+    }
+};
 class $modify(MenuPlusMain, MenuLayer) {
     bool init() {
         if (!MenuLayer::init()) {
@@ -129,22 +241,25 @@ class $modify(MenuPlusPause, PauseLayer) {
                 }
             }
 
-            float musicColX = winSize.width - 102.f;
-            float sfxColX = winSize.width - 52.f;
+            if (auto musicSlider = self->getChildByIDRecursive("music-slider")) {
+                musicSlider->setVisible(false);
+            }
+            if (auto sfxSlider = self->getChildByIDRecursive("sfx-slider")) {
+                sfxSlider->setVisible(false);
+            }
 
-            auto setupVerticalSlider = [](CCNode* sliderNode, float targetWorldX, float targetWorldY) {
-                if (!sliderNode) return;
-                if (auto slider = typeinfo_cast<Slider*>(sliderNode)) {
-                    if (slider->m_touchLogic) {
-                        slider->m_touchLogic->setRotation(-90.f);
-                        slider->m_touchLogic->setScale(0.55f);
-                        slider->m_touchLogic->setPosition(slider->convertToNodeSpace({ targetWorldX, targetWorldY }));
-                    }
-                }
-            };
+            float musicColX = winSize.width - 96.f;
+            float sfxColX = winSize.width - 48.f;
 
-            setupVerticalSlider(self->getChildByIDRecursive("music-slider"), musicColX, 115.f);
-            setupVerticalSlider(self->getChildByIDRecursive("sfx-slider"), sfxColX, 115.f);
+            auto vMusic = VerticalVolumeSlider::create(true);
+            vMusic->setPosition({ musicColX, 118.f });
+            vMusic->setID("menuplus-music-slider"_spr);
+            self->addChild(vMusic, 25);
+
+            auto vSfx = VerticalVolumeSlider::create(false);
+            vSfx->setPosition({ sfxColX, 118.f });
+            vSfx->setID("menuplus-sfx-slider"_spr);
+            self->addChild(vSfx, 25);
 
             CCNode* musicIcon = self->getChildByIDRecursive("music-icon");
             if (!musicIcon) musicIcon = self->getChildByIDRecursive("music-label");
