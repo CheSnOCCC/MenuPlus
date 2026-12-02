@@ -129,17 +129,17 @@ class $modify(MenuPlusPause, PauseLayer) {
                 }
             }
 
-            float sliderWorldX = winSize.width - 140.f;
-            float iconWorldX = sliderWorldX - 18.f;
+            float iconWorldX = winSize.width - 145.f;
+            float sliderWorldX = winSize.width - 125.f;
 
             if (auto musicSlider = self->getChildByIDRecursive("music-slider")) {
-                musicSlider->setScale(0.58f);
+                musicSlider->setScale(0.45f);
                 if (auto p = musicSlider->getParent()) {
                     musicSlider->setPosition(p->convertToNodeSpace({ sliderWorldX, 66.f }));
                 }
             }
             if (auto sfxSlider = self->getChildByIDRecursive("sfx-slider")) {
-                sfxSlider->setScale(0.58f);
+                sfxSlider->setScale(0.45f);
                 if (auto p = sfxSlider->getParent()) {
                     sfxSlider->setPosition(p->convertToNodeSpace({ sliderWorldX, 34.f }));
                 }
