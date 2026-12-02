@@ -136,14 +136,14 @@ class $modify(MenuPlusPause, PauseLayer) {
                 musicSlider->setRotation(-90.f);
                 musicSlider->setScale(0.55f);
                 if (auto p = musicSlider->getParent()) {
-                    musicSlider->setPosition(p->convertToNodeSpace({ musicColX - 54.f, 240.f }));
+                    musicSlider->setPosition(p->convertToNodeSpace({ musicColX - 30.f, 185.f }));
                 }
             }
             if (auto sfxSlider = self->getChildByIDRecursive("sfx-slider")) {
                 sfxSlider->setRotation(-90.f);
                 sfxSlider->setScale(0.55f);
                 if (auto p = sfxSlider->getParent()) {
-                    sfxSlider->setPosition(p->convertToNodeSpace({ sfxColX - 54.f, 240.f }));
+                    sfxSlider->setPosition(p->convertToNodeSpace({ sfxColX - 30.f, 185.f }));
                 }
             }
 
