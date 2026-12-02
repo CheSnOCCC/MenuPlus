@@ -9,6 +9,20 @@
 	"id": "chesnoccc.menu_plus",
 	"name": "MenuPlus",
 	"version": "v1.0.0",
-	"developer": "CheSnOCCC",
-	"description": "An all-new menu and pause menu style!!"
+	"developer": "chesnoccc",
+	"description": "Clean and modern layout redesign for Main Menu, Pause Menu, and Level Select. This is my 2nd mod (the 1st one was a flop), hope I won't disappoint :)",
+	"tags": [
+		"interface",
+		"customization"
+	],
+	"links": {
+		"source": "https://github.com"
+	},
+	"dependencies": [
+		{
+			"id": "geode.node-ids",
+			"version": ">=1.20.0",
+			"importance": "required"
+		}
+	]
 }
