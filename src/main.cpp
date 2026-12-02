@@ -32,6 +32,49 @@ public:
         m_iconNode = icon;
     }
 
+    bool isHudHidden() {
+        auto p = this->getParent();
+        if (!p) return true;
+        if (auto title = p->getChildByIDRecursive("level-name")) {
+            if (!title->isVisible() || title->getOpacity() < 20) return true;
+        }
+        if (m_watchNode) {
+            if (!m_watchNode->isVisible() || m_watchNode->getOpacity() < 20) return true;
+            if (m_watchNode->getChildrenCount() > 0) {
+                if (auto first = typeinfo_cast<CCNode*>(m_watchNode->getChildren()->objectAtIndex(0))) {
+                    if (!first->isVisible() || first->getOpacity() < 20) return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    bool isTimeWarpOpen() {
+        auto p = this->getParent();
+        if (!p) return false;
+        if (auto tw = p->getChildByIDRecursive("time-warp-slider")) {
+            if (tw->isVisible()) return true;
+        }
+        bool found = false;
+        std::function<void(CCNode*)> scan = [&](CCNode* node) {
+            if (!node || found) return;
+            if (typeinfo_cast<Slider*>(node) && node->isVisible()) {
+                auto id = node->getID();
+                if (id != "music-slider" && id != "sfx-slider") {
+                    found = true;
+                    return;
+                }
+            }
+            if (node->getChildren()) {
+                for (auto c : CCArrayExt<CCNode*>(node->getChildren())) {
+                    scan(c);
+                }
+            }
+        };
+        scan(p);
+        return found;
+    }
+
     bool init(bool isMusic, float baseX) {
         if (!CCLayer::init()) return false;
         m_isMusic = isMusic;
@@ -80,23 +123,13 @@ public:
     }
 
     void visit() override {
-        if (m_watchNode && !m_watchNode->isVisible()) {
+        if (isHudHidden()) {
             if (m_iconNode) m_iconNode->setVisible(false);
             return;
         }
         if (m_iconNode) m_iconNode->setVisible(true);
 
-        bool timeSliderOpen = false;
-        if (auto p = this->getParent()) {
-            for (auto child : CCArrayExt<CCNode*>(p->getChildren())) {
-                if (typeinfo_cast<Slider*>(child) && child->isVisible()) {
-                    timeSliderOpen = true;
-                    break;
-                }
-            }
-        }
-
-        float targetX = timeSliderOpen ? (m_baseX + 74.f) : m_baseX;
+        float targetX = isTimeWarpOpen() ? (m_baseX + 86.f) : m_baseX;
         this->setPositionX(targetX);
         if (m_iconNode) {
             if (auto ip = m_iconNode->getParent()) {
@@ -141,7 +174,7 @@ public:
     }
 
     bool ccTouchBegan(CCTouch* touch, CCEvent*) override {
-        if (!this->isVisible() || (m_watchNode && !m_watchNode->isVisible())) return false;
+        if (!this->isVisible() || isHudHidden()) return false;
         auto local = this->convertToNodeSpace(touch->getLocation());
         auto size = this->getContentSize();
         if (local.x >= -6.f && local.x <= size.width + 6.f && local.y >= 0.f && local.y <= size.height) {
