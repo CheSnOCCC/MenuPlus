@@ -15,9 +15,6 @@
 		"interface",
 		"customization"
 	],
-	"links": {
-		"source": "https://github.com"
-	},
 	"dependencies": [
 		{
 			"id": "geode.node-ids",
