@@ -36,7 +36,8 @@ public:
         auto groove = CCScale9Sprite::create("square02b_001.png");
         groove->setColor({ 15, 15, 22 });
         groove->setOpacity(220);
-        groove->setContentSize({ 10.f, m_barHeight });
+        groove->setContentSize({ 32.f, m_barHeight });
+        groove->setScaleX(0.32f);
         groove->setAnchorPoint({ 0.5f, 0.f });
         groove->setPosition({ cx, bottomY });
         this->addChild(groove, 1);
@@ -44,6 +45,7 @@ public:
         m_fill = CCScale9Sprite::create("square02b_001.png");
         m_fill->setColor({ 0, 220, 255 });
         m_fill->setOpacity(255);
+        m_fill->setScaleX(0.26f);
         m_fill->setAnchorPoint({ 0.5f, 0.f });
         m_fill->setPosition({ cx, bottomY });
         this->addChild(m_fill, 2);
@@ -77,7 +79,8 @@ public:
                 m_fill->setVisible(false);
             } else {
                 m_fill->setVisible(true);
-                m_fill->setContentSize({ 8.f, h });
+                m_fill->setContentSize({ 32.f, std::max(32.f, h / 0.35f) });
+                m_fill->setScaleY(h / m_fill->getContentSize().height);
             }
         }
         if (m_thumb) {
@@ -309,5 +312,38 @@ class $modify(MenuPlusPause, PauseLayer) {
                 }
             }
         });
+    }
+};
+
+class $modify(MenuPlusLevels, LevelSelectLayer) {
+    bool init(int page) {
+        if (!LevelSelectLayer::init(page)) {
+            return false;
+        }
+
+        auto winSize = CCDirector::sharedDirector()->getWinSize();
+
+        auto levelCard = CCScale9Sprite::create("square02b_001.png");
+        levelCard->setColor({ 15, 15, 22 });
+        levelCard->setOpacity(185);
+        levelCard->setContentSize({ 350.f, 200.f });
+        levelCard->setPosition({ winSize.width / 2.f, winSize.height / 2.f + 8.f });
+        levelCard->setID("menuplus-level-card"_spr);
+        this->addChild(levelCard, 0);
+
+        if (auto infoMenu = this->getChildByIDRecursive("info-menu")) {
+            infoMenu->setPosition({ 26.f, winSize.height - 62.f });
+            infoMenu->setScale(0.85f);
+        }
+
+        for (auto child : CCArrayExt<CCNode*>(this->getChildren())) {
+            if (auto menu = typeinfo_cast<CCMenu*>(child)) {
+                if (menu->getPositionY() < 45.f && menu->getChildrenCount() == 1) {
+                    menu->setVisible(false);
+                }
+            }
+        }
+
+        return true;
     }
 };
