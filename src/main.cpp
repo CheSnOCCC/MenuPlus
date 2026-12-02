@@ -34,18 +34,18 @@ public:
     bool isHudHidden() {
         auto p = this->getParent();
         if (!p) return true;
-        if (auto rm = p->getChildByIDRecursive("right-button-menu")) {
-            if (!rm->isVisible()) return true;
-            if (rm->getChildrenCount() > 0) {
-                if (auto btn = typeinfo_cast<CCNode*>(rm->getChildren()->objectAtIndex(0))) {
-                    if (!btn->isVisible()) return true;
-                    if (auto rgba = typeinfo_cast<CCRGBAProtocol*>(btn)) {
-                        if (rgba->getOpacity() < 50) return true;
-                    }
-                }
+        if (auto parentRgba = typeinfo_cast<CCRGBAProtocol*>(p)) {
+            if (parentRgba->getOpacity() < 50) return true;
+        }
+        if (auto lm = p->getChildByIDRecursive("left-button-menu")) {
+            if (!lm->isVisible()) return true;
+        }
+        if (m_watchNode) {
+            if (!m_watchNode->isVisible()) return true;
+            if (auto playBtn = m_watchNode->getChildByID("play-button")) {
+                if (!playBtn->isVisible()) return true;
             }
         }
-        if (m_watchNode && !m_watchNode->isVisible()) return true;
         return false;
     }
 
