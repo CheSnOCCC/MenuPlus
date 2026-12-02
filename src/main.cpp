@@ -129,19 +129,21 @@ class $modify(MenuPlusPause, PauseLayer) {
                 }
             }
 
-            float iconWorldX = winSize.width - 145.f;
-            float sliderWorldX = winSize.width - 205.f;
+            float musicColX = winSize.width - 102.f;
+            float sfxColX = winSize.width - 52.f;
 
             if (auto musicSlider = self->getChildByIDRecursive("music-slider")) {
+                musicSlider->setRotation(-90.f);
                 musicSlider->setScale(0.55f);
                 if (auto p = musicSlider->getParent()) {
-                    musicSlider->setPosition(p->convertToNodeSpace({ sliderWorldX, 66.f }));
+                    musicSlider->setPosition(p->convertToNodeSpace({ musicColX - 54.f, 240.f }));
                 }
             }
             if (auto sfxSlider = self->getChildByIDRecursive("sfx-slider")) {
+                sfxSlider->setRotation(-90.f);
                 sfxSlider->setScale(0.55f);
                 if (auto p = sfxSlider->getParent()) {
-                    sfxSlider->setPosition(p->convertToNodeSpace({ sliderWorldX, 34.f }));
+                    sfxSlider->setPosition(p->convertToNodeSpace({ sfxColX - 54.f, 240.f }));
                 }
             }
 
@@ -176,13 +178,13 @@ class $modify(MenuPlusPause, PauseLayer) {
             if (musicIcon) {
                 musicIcon->setScale(0.75f);
                 if (auto p = musicIcon->getParent()) {
-                    musicIcon->setPosition(p->convertToNodeSpace({ iconWorldX, 66.f }));
+                    musicIcon->setPosition(p->convertToNodeSpace({ musicColX, 42.f }));
                 }
             }
             if (sfxIcon) {
                 sfxIcon->setScale(0.75f);
                 if (auto p = sfxIcon->getParent()) {
-                    sfxIcon->setPosition(p->convertToNodeSpace({ iconWorldX, 34.f }));
+                    sfxIcon->setPosition(p->convertToNodeSpace({ sfxColX, 42.f }));
                 }
             }
         });
