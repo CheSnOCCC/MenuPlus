@@ -130,16 +130,16 @@ class $modify(MenuPlusPause, PauseLayer) {
             }
 
             float iconWorldX = winSize.width - 145.f;
-            float sliderWorldX = winSize.width - 125.f;
+            float sliderWorldX = winSize.width - 205.f;
 
             if (auto musicSlider = self->getChildByIDRecursive("music-slider")) {
-                musicSlider->setScale(0.45f);
+                musicSlider->setScale(0.55f);
                 if (auto p = musicSlider->getParent()) {
                     musicSlider->setPosition(p->convertToNodeSpace({ sliderWorldX, 66.f }));
                 }
             }
             if (auto sfxSlider = self->getChildByIDRecursive("sfx-slider")) {
-                sfxSlider->setScale(0.45f);
+                sfxSlider->setScale(0.55f);
                 if (auto p = sfxSlider->getParent()) {
                     sfxSlider->setPosition(p->convertToNodeSpace({ sliderWorldX, 34.f }));
                 }
