@@ -32,17 +32,26 @@ public:
         m_iconNode = icon;
     }
 
+    bool isNodeHidden(CCNode* node) {
+        if (!node) return false;
+        if (!node->isVisible()) return true;
+        if (auto rgba = typeinfo_cast<CCRGBAProtocol*>(node)) {
+            if (rgba->getOpacity() < 20) return true;
+        }
+        return false;
+    }
+
     bool isHudHidden() {
         auto p = this->getParent();
         if (!p) return true;
         if (auto title = p->getChildByIDRecursive("level-name")) {
-            if (!title->isVisible() || title->getOpacity() < 20) return true;
+            if (isNodeHidden(title)) return true;
         }
         if (m_watchNode) {
-            if (!m_watchNode->isVisible() || m_watchNode->getOpacity() < 20) return true;
+            if (isNodeHidden(m_watchNode)) return true;
             if (m_watchNode->getChildrenCount() > 0) {
                 if (auto first = typeinfo_cast<CCNode*>(m_watchNode->getChildren()->objectAtIndex(0))) {
-                    if (!first->isVisible() || first->getOpacity() < 20) return true;
+                    if (isNodeHidden(first)) return true;
                 }
             }
         }
