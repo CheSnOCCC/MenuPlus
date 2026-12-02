@@ -1,6 +1,7 @@
 #include <Geode/Geode.hpp>
 #include <Geode/modify/MenuLayer.hpp>
 #include <Geode/modify/PauseLayer.hpp>
+#include <Geode/modify/LevelSelectLayer.hpp>
 
 using namespace geode::prelude;
 
@@ -231,7 +232,6 @@ class $modify(MenuPlusMain, MenuLayer) {
         return true;
     }
 };
-
 class $modify(MenuPlusPause, PauseLayer) {
     void customSetup() {
         PauseLayer::customSetup();
@@ -251,6 +251,37 @@ class $modify(MenuPlusPause, PauseLayer) {
                 }
             }
 
+            if (auto centerMenu = self->getChildByIDRecursive("center-button-menu")) {
+                centerMenu->setLayout(nullptr);
+                centerMenu->setAnchorPoint({ 0.f, 0.f });
+                centerMenu->setPosition({ 0.f, 0.f });
+
+                std::vector<CCNode*> btns;
+                for (int i = 0; i < centerMenu->getChildrenCount(); i++) {
+                    if (auto btn = typeinfo_cast<CCNode*>(centerMenu->getChildren()->objectAtIndex(i))) {
+                        btns.push_back(btn);
+                    }
+                }
+                std::sort(btns.begin(), btns.end(), [](CCNode* a, CCNode* b) {
+                    return a->getPositionX() < b->getPositionX();
+                });
+
+                float cx = winSize.width / 2.f;
+                if (btns.size() >= 4) {
+                    btns[0]->setPosition({ cx, 86.f });
+                    btns[0]->setScale(0.72f);
+
+                    btns[1]->setPosition({ cx, 152.f });
+                    btns[1]->setScale(0.85f);
+
+                    btns[2]->setPosition({ cx - 95.f, 94.f });
+                    btns[2]->setScale(0.75f);
+
+                    btns[3]->setPosition({ cx + 95.f, 94.f });
+                    btns[3]->setScale(0.75f);
+                }
+            }
+
             if (auto musicSlider = self->getChildByIDRecursive("music-slider")) {
                 musicSlider->setVisible(false);
             }
@@ -258,16 +289,16 @@ class $modify(MenuPlusPause, PauseLayer) {
                 sfxSlider->setVisible(false);
             }
 
-            float musicColX = winSize.width - 96.f;
-            float sfxColX = winSize.width - 48.f;
+            float musicColX = 36.f;
+            float sfxColX = 82.f;
 
             auto vMusic = VerticalVolumeSlider::create(true);
-            vMusic->setPosition({ musicColX, 118.f });
+            vMusic->setPosition({ musicColX, 114.f });
             vMusic->setID("menuplus-music-slider"_spr);
             self->addChild(vMusic, 25);
 
             auto vSfx = VerticalVolumeSlider::create(false);
-            vSfx->setPosition({ sfxColX, 118.f });
+            vSfx->setPosition({ sfxColX, 114.f });
             vSfx->setID("menuplus-sfx-slider"_spr);
             self->addChild(vSfx, 25);
 
@@ -302,13 +333,13 @@ class $modify(MenuPlusPause, PauseLayer) {
             if (musicIcon) {
                 musicIcon->setScale(0.75f);
                 if (auto p = musicIcon->getParent()) {
-                    musicIcon->setPosition(p->convertToNodeSpace({ musicColX, 42.f }));
+                    musicIcon->setPosition(p->convertToNodeSpace({ musicColX, 38.f }));
                 }
             }
             if (sfxIcon) {
                 sfxIcon->setScale(0.75f);
                 if (auto p = sfxIcon->getParent()) {
-                    sfxIcon->setPosition(p->convertToNodeSpace({ sfxColX, 42.f }));
+                    sfxIcon->setPosition(p->convertToNodeSpace({ sfxColX, 38.f }));
                 }
             }
         });
@@ -316,10 +347,10 @@ class $modify(MenuPlusPause, PauseLayer) {
 };
 
 class $modify(MenuPlusLevels, LevelSelectLayer) {
-    bool init(int page) {
-        if (!LevelSelectLayer::init(page)) {
-            return false;
-        }
+    void onEnter() {
+        LevelSelectLayer::onEnter();
+
+        if (this->getChildByID("menuplus-level-card"_spr)) return;
 
         auto winSize = CCDirector::sharedDirector()->getWinSize();
 
@@ -343,7 +374,5 @@ class $modify(MenuPlusLevels, LevelSelectLayer) {
                 }
             }
         }
-
-        return true;
     }
 };
