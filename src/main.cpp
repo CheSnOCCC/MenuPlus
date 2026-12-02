@@ -299,9 +299,21 @@ class $modify(MenuPlusPause, PauseLayer) {
                 auto playBtn = centerMenu->getChildByID("play-button");
                 auto exitBtn = centerMenu->getChildByID("exit-button");
                 auto practiceBtn = centerMenu->getChildByID("practice-button");
-                auto restartBtn = centerMenu->getChildByID("restart-button");
                 auto editBtn = centerMenu->getChildByID("edit-button");
                 if (!editBtn) editBtn = centerMenu->getChildByID("editor-button");
+
+                CCNode* restartBtn = centerMenu->getChildByID("restart-button");
+                if (!restartBtn) restartBtn = centerMenu->getChildByID("restart-level-button");
+                if (!restartBtn) {
+                    for (auto child : CCArrayExt<CCNode*>(centerMenu->getChildren())) {
+                        if (child != playBtn && child != exitBtn && child != practiceBtn && child != editBtn) {
+                            if (child->getID().find("restart") != std::string::npos || child->getPositionX() > cx) {
+                                restartBtn = child;
+                                break;
+                            }
+                        }
+                    }
+                }
 
                 if (playBtn) {
                     playBtn->setPosition({ cx, 172.f });
