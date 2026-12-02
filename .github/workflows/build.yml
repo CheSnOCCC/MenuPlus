@@ -36,6 +36,83 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - name: Generate logo.png
+        run: |
+          python3 - << 'EOF'
+          import zlib, struct, math
+
+          W, H = 512, 512
+          buf = bytearray(W * H * 4)
+
+          def set_px(x, y, r, g, b, a=255):
+              if 0 <= x < W and 0 <= y < H:
+                  idx = (y * W + x) * 4
+                  if a >= 255:
+                      buf[idx:idx+4] = bytes((r, g, b, 255))
+                  elif a > 0:
+                      fa = a / 255.0
+                      ia = 1.0 - fa
+                      buf[idx]   = int(r * fa + buf[idx]   * ia)
+                      buf[idx+1] = int(g * fa + buf[idx+1] * ia)
+                      buf[idx+2] = int(b * fa + buf[idx+2] * ia)
+                      buf[idx+3] = 255
+
+          def fill_round_rect(x0, y0, x1, y1, rad, col_top, col_bot, gloss=False):
+              cx0, cy0, cx1, cy1 = x0 + rad, y0 + rad, x1 - rad, y1 - rad
+              mid_y = (y0 + y1) // 2
+              for y in range(max(0, y0), min(H, y1 + 1)):
+                  for x in range(max(0, x0), min(W, x1 + 1)):
+                      dx = 0
+                      if x < cx0: dx = cx0 - x
+                      elif x > cx1: dx = x - cx1
+                      dy = 0
+                      if y < cy0: dy = cy0 - y
+                      elif y > cy1: dy = y - cy1
+                      if dx * dx + dy * dy <= rad * rad:
+                          c = col_top if y <= mid_y else col_bot
+                          set_px(x, y, *c)
+                          if gloss and y0 + 5 <= y <= y0 + 15 and x0 + 10 <= x <= x1 - 10:
+                              set_px(x, y, 225, 255, 255, 170)
+
+          for y in range(H):
+              t = y / H
+              r = int(170 * (1 - t) + 105 * t)
+              g = int(248 * (1 - t) + 210 * t)
+              b = int(35 * (1 - t) + 15 * t)
+              for x in range(W):
+                  set_px(x, y, r, g, b, 255)
+
+          for y in (72, 204, 336):
+              fill_round_rect(46, y+8, 146, y+108, 50, (0, 0, 0, 110), (0, 0, 0, 110))
+              fill_round_rect(40, y, 140, y+100, 50, (10, 15, 20, 255), (10, 15, 20, 255))
+              fill_round_rect(52, y+12, 128, y+88, 38, (95, 252, 255, 255), (28, 198, 220, 255), True)
+
+              fill_round_rect(176, y+16, 474, y+100, 20, (0, 0, 0, 110), (0, 0, 0, 110))
+              fill_round_rect(170, y+8, 468, y+92, 20, (10, 15, 20, 255), (10, 15, 20, 255))
+              fill_round_rect(182, y+20, 456, y+80, 10, (95, 252, 255, 255), (28, 198, 220, 255), True)
+
+          px, py = 414, 414
+          fill_round_rect(px-64, py-22, px+72, py+30, 14, (0, 0, 0, 140), (0, 0, 0, 140))
+          fill_round_rect(px-22, py-64, px+30, py+72, 14, (0, 0, 0, 140), (0, 0, 0, 140))
+          fill_round_rect(px-70, py-28, px+66, py+24, 14, (12, 15, 20, 255), (12, 15, 20, 255))
+          fill_round_rect(px-28, py-70, px+24, py+66, 14, (12, 15, 20, 255), (12, 15, 20, 255))
+          fill_round_rect(px-58, py-16, px+54, py+12, 8, (255, 225, 55, 255), (245, 180, 20, 255))
+          fill_round_rect(px-16, py-58, px+12, py+54, 8, (255, 225, 55, 255), (245, 180, 20, 255))
+
+          def chunk(tag, data):
+              return struct.pack("!I", len(data)) + tag + data + struct.pack("!I", zlib.crc32(tag + data) & 0xffffffff)
+
+          raw = bytearray()
+          for y in range(H):
+              raw.append(0)
+              raw.extend(buf[y*W*4:(y+1)*W*4])
+
+          ihdr = struct.pack("!IIBBBBB", W, H, 8, 6, 0, 0, 0)
+          png = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr) + chunk(b"IDAT", zlib.compress(bytes(raw), 6)) + chunk(b"IEND", b"")
+          with open("logo.png", "wb") as f:
+              f.write(png)
+          EOF
+
       - name: Build the mod
         uses: geode-sdk/build-geode-mod@main
         with:
