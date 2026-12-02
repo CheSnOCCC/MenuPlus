@@ -111,61 +111,51 @@ class $modify(MenuPlusMain, MenuLayer) {
 };
 
 class $modify(MenuPlusPause, PauseLayer) {
-    void customSetup() {
-        PauseLayer::customSetup();
+    struct Fields {
+        bool m_layoutDone = false;
+    };
 
-        auto winSize = CCDirector::sharedDirector()->getWinSize();
+    void visit() {
+        if (!m_fields->m_layoutDone && this->isVisible()) {
+            m_fields->m_layoutDone = true;
+            auto winSize = CCDirector::sharedDirector()->getWinSize();
 
-        std::vector<Slider*> sliders;
-
-        for (auto child : CCArrayExt<CCNode*>(this->getChildren())) {
-            if (auto menu = typeinfo_cast<CCMenu*>(child)) {
-                bool hasRightTopBtn = false;
-                for (auto item : CCArrayExt<CCNode*>(menu->getChildren())) {
-                    auto worldPos = menu->convertToWorldSpace(item->getPosition());
-                    if (worldPos.x > winSize.width - 70.f && worldPos.y > winSize.height * 0.45f) {
-                        hasRightTopBtn = true;
-                        break;
-                    }
-                }
-                if (hasRightTopBtn) {
-                    menu->setLayout(nullptr);
-                    for (auto item : CCArrayExt<CCNode*>(menu->getChildren())) {
-                        auto worldPos = menu->convertToWorldSpace(item->getPosition());
-                        if (worldPos.x > winSize.width - 70.f && worldPos.y > winSize.height * 0.45f) {
-                            auto localPos = menu->convertToNodeSpace({ 70.f, worldPos.y });
-                            item->setPosition(localPos);
-                        }
+            if (auto rightMenu = this->getChildByIDRecursive("right-button-menu")) {
+                rightMenu->setLayout(nullptr);
+                rightMenu->setAnchorPoint({ 0.f, 0.f });
+                rightMenu->setPosition({ 0.f, 0.f });
+                for (int i = 0; i < rightMenu->getChildrenCount(); i++) {
+                    if (auto btn = typeinfo_cast<CCNode*>(rightMenu->getChildren()->objectAtIndex(i))) {
+                        btn->setPosition({ 68.f, winSize.height - 28.f - i * 40.f });
                     }
                 }
             }
-            else if (auto slider = typeinfo_cast<Slider*>(child)) {
-                sliders.push_back(slider);
+
+            float audioX = winSize.width - 82.f;
+
+            auto musicSlider = this->getChildByIDRecursive("music-slider");
+            auto musicLabel = this->getChildByIDRecursive("music-label");
+            auto sfxSlider = this->getChildByIDRecursive("sfx-slider");
+            auto sfxLabel = this->getChildByIDRecursive("sfx-label");
+
+            if (musicSlider) {
+                musicSlider->setScale(0.62f);
+                musicSlider->setPosition({ audioX, 66.f });
+            }
+            if (musicLabel) {
+                musicLabel->setScale(0.75f);
+                musicLabel->setPosition({ audioX - 78.f, 66.f });
+            }
+            if (sfxSlider) {
+                sfxSlider->setScale(0.62f);
+                sfxSlider->setPosition({ audioX, 34.f });
+            }
+            if (sfxLabel) {
+                sfxLabel->setScale(0.75f);
+                sfxLabel->setPosition({ audioX - 78.f, 34.f });
             }
         }
 
-        std::sort(sliders.begin(), sliders.end(), [](Slider* a, Slider* b) {
-            return a->getPositionX() < b->getPositionX();
-        });
-
-        float audioX = winSize.width - 80.f;
-
-        for (size_t i = 0; i < sliders.size(); i++) {
-            float oldX = sliders[i]->getPositionX();
-            float oldY = sliders[i]->getPositionY();
-            float newY = 66.f - i * 30.f;
-
-            for (auto child : CCArrayExt<CCNode*>(this->getChildren())) {
-                if (child != sliders[i] && !typeinfo_cast<CCMenu*>(child)) {
-                    if (std::abs(child->getPositionY() - oldY) < 12.f && child->getPositionX() < oldX && child->getPositionX() > oldX - 130.f) {
-                        child->setScale(0.75f);
-                        child->setPosition({ audioX - 78.f, newY });
-                    }
-                }
-            }
-
-            sliders[i]->setScale(0.62f);
-            sliders[i]->setPosition({ audioX, newY });
-        }
+        PauseLayer::visit();
     }
 };
