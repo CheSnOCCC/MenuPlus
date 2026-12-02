@@ -132,20 +132,19 @@ class $modify(MenuPlusPause, PauseLayer) {
             float musicColX = winSize.width - 102.f;
             float sfxColX = winSize.width - 52.f;
 
-            if (auto musicSlider = self->getChildByIDRecursive("music-slider")) {
-                musicSlider->setRotation(-90.f);
-                musicSlider->setScale(0.55f);
-                if (auto p = musicSlider->getParent()) {
-                    musicSlider->setPosition(p->convertToNodeSpace({ musicColX - 103.f, 255.f }));
+            auto setupVerticalSlider = [](CCNode* sliderNode, float targetWorldX, float targetWorldY) {
+                if (!sliderNode) return;
+                if (auto slider = typeinfo_cast<Slider*>(sliderNode)) {
+                    if (slider->m_touchLogic) {
+                        slider->m_touchLogic->setRotation(-90.f);
+                        slider->m_touchLogic->setScale(0.55f);
+                        slider->m_touchLogic->setPosition(slider->convertToNodeSpace({ targetWorldX, targetWorldY }));
+                    }
                 }
-            }
-            if (auto sfxSlider = self->getChildByIDRecursive("sfx-slider")) {
-                sfxSlider->setRotation(-90.f);
-                sfxSlider->setScale(0.55f);
-                if (auto p = sfxSlider->getParent()) {
-                    sfxSlider->setPosition(p->convertToNodeSpace({ sfxColX - 103.f, 255.f }));
-                }
-            }
+            };
+
+            setupVerticalSlider(self->getChildByIDRecursive("music-slider"), musicColX, 115.f);
+            setupVerticalSlider(self->getChildByIDRecursive("sfx-slider"), sfxColX, 115.f);
 
             CCNode* musicIcon = self->getChildByIDRecursive("music-icon");
             if (!musicIcon) musicIcon = self->getChildByIDRecursive("music-label");
