@@ -285,16 +285,6 @@ class $modify(MenuPlusPause, PauseLayer) {
                 }
             }
 
-            if (auto twMenu = self->getChildByIDRecursive("time-warp-menu")) {
-                twMenu->setPositionX(32.f);
-            } else {
-                for (auto child : CCArrayExt<CCNode*>(self->getChildren())) {
-                    if (child->getPositionX() > 40.f && child->getPositionX() < 110.f && child->getPositionY() < 160.f && child->getChildrenCount() >= 3) {
-                        child->setPositionX(32.f);
-                    }
-                }
-            }
-
             auto centerMenu = self->getChildByIDRecursive("center-button-menu");
             if (centerMenu) {
                 centerMenu->setLayout(nullptr);
@@ -353,19 +343,6 @@ class $modify(MenuPlusPause, PauseLayer) {
                 sfxSlider->setVisible(false);
             }
 
-            float musicColX = 78.f;
-            float sfxColX = 114.f;
-
-            auto vMusic = VerticalVolumeSlider::create(true);
-            vMusic->setPosition({ musicColX, 114.f });
-            vMusic->setID("menuplus-music-slider"_spr);
-            self->addChild(vMusic, 25);
-
-            auto vSfx = VerticalVolumeSlider::create(false);
-            vSfx->setPosition({ sfxColX, 114.f });
-            vSfx->setID("menuplus-sfx-slider"_spr);
-            self->addChild(vSfx, 25);
-
             CCNode* musicIcon = self->getChildByIDRecursive("music-icon");
             if (!musicIcon) musicIcon = self->getChildByIDRecursive("music-label");
 
@@ -393,6 +370,19 @@ class $modify(MenuPlusPause, PauseLayer) {
                 if (foundSprites.size() >= 1) musicIcon = foundSprites[0];
                 if (foundSprites.size() >= 2) sfxIcon = foundSprites[1];
             }
+
+            float musicColX = 24.f;
+            float sfxColX = 114.f;
+
+            auto vMusic = VerticalVolumeSlider::create(true);
+            vMusic->setPosition({ musicColX, 114.f });
+            vMusic->setID("menuplus-music-slider"_spr);
+            self->addChild(vMusic, 25);
+
+            auto vSfx = VerticalVolumeSlider::create(false);
+            vSfx->setPosition({ sfxColX, 114.f });
+            vSfx->setID("menuplus-sfx-slider"_spr);
+            self->addChild(vSfx, 25);
 
             vMusic->setWatchAndIcon(centerMenu, musicIcon);
             vSfx->setWatchAndIcon(centerMenu, sfxIcon);
