@@ -36,6 +36,10 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - name: Round logo.png corners
+        shell: python
+        run: import zlib,struct,math;data=open("logo.png","rb").read();pos=8;idat=bytearray();W=H=0;exec('while pos<len(data):\n ln=struct.unpack("!I",data[pos:pos+4])[0];tag=data[pos+4:pos+8];cd=data[pos+8:pos+8+ln];pos+=12+ln\n if tag==b"IHDR":W,H=struct.unpack("!II",cd[:8])\n elif tag==b"IDAT":idat.extend(cd)');raw=zlib.decompress(bytes(idat));st=W*4+1;buf=bytearray(W*H*4);exec('for y in range(H):buf[y*W*4:(y+1)*W*4]=raw[y*st+1:(y+1)*st]');rad=int(W*0.18);cx0=cy0=rad;cx1=W-1-rad;cy1=H-1-rad;exec('for y in range(H):\n for x in range(W):\n  dx=(cx0-x) if x<cx0 else((x-cx1) if x>cx1 else 0);dy=(cy0-y) if y<cy0 else((y-cy1) if y>cy1 else 0)\n  if dx>0 and dy>0:\n   d=math.hypot(dx,dy);a=0 if d>rad+1 else(int(255*(1-(d-(rad-1))/2)) if d>rad-1 else 255);idx=(y*W+x)*4+3;buf[idx]=min(buf[idx],a)');chunk=lambda t,d:struct.pack("!I",len(d))+t+d+struct.pack("!I",zlib.crc32(t+d)&0xffffffff);out=bytearray();exec('for y in range(H):out.append(0);out.extend(buf[y*W*4:(y+1)*W*4])');ihdr=struct.pack("!IIBBBBB",W,H,8,6,0,0,0);open("logo.png","wb").write(b"\x89PNG\r\n\x1a\n"+chunk(b"IHDR",ihdr)+chunk(b"IDAT",zlib.compress(bytes(out),6))+chunk(b"IEND",b""))
+
       - name: Build the mod
         uses: geode-sdk/build-geode-mod@main
         with:
