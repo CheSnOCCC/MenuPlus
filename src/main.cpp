@@ -313,25 +313,25 @@ class $modify(MenuPlusPause, PauseLayer) {
                 }
 
                 if (playBtn) {
-                    playBtn->setPosition({ cx, 172.f });
+                    playBtn->setPosition({ cx, 182.f });
                     playBtn->setScale(0.82f);
                 }
                 if (exitBtn) {
-                    exitBtn->setPosition({ cx - 95.f, 118.f });
+                    exitBtn->setPosition({ cx - 88.f, 138.f });
                     exitBtn->setScale(0.72f);
                 }
                 if (restartBtn) {
-                    restartBtn->setPosition({ cx + 95.f, 118.f });
+                    restartBtn->setPosition({ cx + 88.f, 138.f });
                     restartBtn->setScale(0.72f);
                 }
 
                 if (editBtn && practiceBtn) {
-                    practiceBtn->setPosition({ cx - 34.f, 108.f });
+                    practiceBtn->setPosition({ cx - 34.f, 112.f });
                     practiceBtn->setScale(0.65f);
-                    editBtn->setPosition({ cx + 34.f, 108.f });
+                    editBtn->setPosition({ cx + 34.f, 112.f });
                     editBtn->setScale(0.65f);
                 } else if (practiceBtn) {
-                    practiceBtn->setPosition({ cx, 98.f });
+                    practiceBtn->setPosition({ cx, 102.f });
                     practiceBtn->setScale(0.72f);
                 }
             }
