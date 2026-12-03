@@ -299,16 +299,10 @@ class $modify(MenuPlusPause, PauseLayer) {
                 auto editBtn = centerMenu->getChildByID("edit-button");
                 if (!editBtn) editBtn = centerMenu->getChildByID("editor-button");
 
-                CCNode* restartBtn = centerMenu->getChildByID("restart-button");
-                if (!restartBtn) restartBtn = centerMenu->getChildByID("restart-level-button");
-                if (!restartBtn) {
-                    for (auto child : CCArrayExt<CCNode*>(centerMenu->getChildren())) {
-                        if (child != playBtn && child != exitBtn && child != practiceBtn && child != editBtn) {
-                            if (child->getID().find("restart") != std::string::npos || child->getPositionX() > cx) {
-                                restartBtn = child;
-                                break;
-                            }
-                        }
+                std::vector<CCNode*> extraBtns;
+                for (auto child : CCArrayExt<CCNode*>(centerMenu->getChildren())) {
+                    if (child != playBtn && child != exitBtn && child != practiceBtn && child != editBtn) {
+                        extraBtns.push_back(child);
                     }
                 }
 
@@ -320,9 +314,14 @@ class $modify(MenuPlusPause, PauseLayer) {
                     exitBtn->setPosition({ cx - 88.f, 138.f });
                     exitBtn->setScale(0.72f);
                 }
-                if (restartBtn) {
-                    restartBtn->setPosition({ cx + 88.f, 138.f });
-                    restartBtn->setScale(0.72f);
+
+                if (!extraBtns.empty()) {
+                    extraBtns[0]->setPosition({ cx + 88.f, 138.f });
+                    extraBtns[0]->setScale(0.72f);
+                }
+                if (extraBtns.size() >= 2) {
+                    extraBtns[1]->setPosition({ cx + 145.f, 158.f });
+                    extraBtns[1]->setScale(0.62f);
                 }
 
                 if (editBtn && practiceBtn) {
