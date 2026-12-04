@@ -9,12 +9,15 @@
 	"id": "chesnoccc.menu_plus",
 	"name": "MenuPlus",
 	"version": "v1.0.0-beta",
-	"developer": "chesnoccc",
+	"developer": "CheSnOCCC",
 	"description": "Clean and modern layout redesign for Main Menu, Pause Menu, and Level Select. This is my 2nd mod (the 1st one was a flop), hope I won't disappoint :)",
 	"tags": [
 		"interface",
 		"customization"
 	],
+	"links": {
+		"source": "https://github.com/CheSnOCCC/MenuPlus/releases/download/v1.0.0-beta/chesnoccc.menu_plus.geode"
+	},
 	"dependencies": {
 		"geode.node-ids": ">=1.20.0"
 	}
