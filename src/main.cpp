@@ -85,7 +85,7 @@ public:
         }
 
         auto engine = FMODAudioEngine::sharedEngine();
-        float vol = m_isMusic ? engine->getBackgroundMusicVolume() : engine->getEffectsVolume();
+        float vol = m_isMusic ? engine->m_musicVolume : engine->m_sfxVolume;
         updateVisuals(vol);
 
         this->setTouchMode(kCCTouchesOneByOne);
